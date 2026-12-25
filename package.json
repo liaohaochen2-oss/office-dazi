@@ -1,0 +1,15 @@
+{
+  "name": "office-dazi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "办公搭子，Excel 与 CSV 处理技能",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/core.test.mjs tests/cli.test.mjs",
+    "demo": "node scripts/dazi.mjs demo outputs/demo",
+    "demo:csv": "node scripts/dazi.mjs demo outputs/csv --csv"
+  }
+}
