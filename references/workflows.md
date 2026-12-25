@@ -3,9 +3,9 @@
 命令从技能根目录运行。路径含空格时加引号。支持 .xlsx、UTF-8 或 GB18030 编码的 .csv 和 .tsv。一个工作表一个连续数据区，最多三层表头。每个输入列表内文件名必须唯一。
 
 ```sh
-node scripts/dazi.mjs inspect examples/北京.csv examples/成都.csv
-node scripts/dazi.mjs run examples/monthly.json 本期 results.xlsx --right 回款.csv --dry-run
-node scripts/dazi.mjs run examples/monthly.json 本期 results.xlsx --right 回款.csv
+node scripts/dazi.mjs inspect examples/beijing.csv examples/chengdu.csv
+node scripts/dazi.mjs run examples/monthly.json 本期 results.xlsx --right payments.csv --dry-run
+node scripts/dazi.mjs run examples/monthly.json 本期 results.xlsx --right payments.csv
 node scripts/dazi.mjs run 本期/流程.json 下期 新表.xlsx --right 新流水.csv
 ```
 

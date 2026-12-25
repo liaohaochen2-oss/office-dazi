@@ -40,13 +40,13 @@ node scripts/dazi.mjs demo outputs/演示
 
 ```sh
 # 只查看表头、列名和来源
-node scripts/dazi.mjs inspect examples/北京.csv examples/成都.csv
+node scripts/dazi.mjs inspect examples/beijing.csv examples/chengdu.csv
 
 # 按流程检查数据，不产生输出文件
-node scripts/dazi.mjs run examples/monthly.json outputs/月报 examples/北京.csv examples/成都.csv --right examples/回款.csv --dry-run
+node scripts/dazi.mjs run examples/monthly.json outputs/月报 examples/beijing.csv examples/chengdu.csv --right examples/payments.csv --dry-run
 
 # 正式运行，选择未使用的输出目录
-node scripts/dazi.mjs run examples/monthly.json outputs/月报 examples/北京.csv examples/成都.csv --right examples/回款.csv
+node scripts/dazi.mjs run examples/monthly.json outputs/月报 examples/beijing.csv examples/chengdu.csv --right examples/payments.csv
 
 # 使用保存下来的规则，传入下一批表格
 node scripts/dazi.mjs run outputs/月报/流程.json outputs/下期 下期销售.xlsx --right 下期回款.xlsx

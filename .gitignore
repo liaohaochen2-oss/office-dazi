@@ -5,9 +5,9 @@ node_modules/
 *.xls
 *.tsv
 *.csv
-!examples/北京.csv
-!examples/成都.csv
-!examples/回款.csv
+!examples/beijing.csv
+!examples/chengdu.csv
+!examples/payments.csv
 *.zip
 *.inspect.ndjson
 .office-dazi-*/

@@ -19,13 +19,13 @@ test('命令行 CSV 演示、预检、重跑与冲突保护',()=>temporary(async
   assert.equal(x.status,0,x.stderr);
   assert.equal(JSON.parse(x.stdout).total,53600.5);
   assert.equal(cli('demo',p('本期'),'--csv').status,1);
-  const args=['run',p('本期/流程.json'),p('下期'),'examples/北京.csv','examples/成都.csv','--right','examples/回款.csv','--csv'];
+  const args=['run',p('本期/流程.json'),p('下期'),'examples/beijing.csv','examples/chengdu.csv','--right','examples/payments.csv','--csv'];
   assert.equal(cli(...args,'--dry-run').status,0);
   await assert.rejects(fs.access(p('下期')));
   assert.equal(cli(...args).status,0);
   assert.deepEqual(await fs.readFile(p('下期/核验.json')),await fs.readFile(p('本期/核验.json')));
   assert.equal((await fs.readdir(p('下期/分表'))).length,2);
-  assert.deepEqual(await fs.readFile(p('下期/归档/销售-001-北京.csv')),await fs.readFile(path.join(cwd,'examples/北京.csv')));
+  assert.deepEqual(await fs.readFile(p('下期/归档/销售-001-beijing.csv')),await fs.readFile(path.join(cwd,'examples/beijing.csv')));
 }));
 test('Excel 汇总、分表回读、模板填报与原型兼容',{skip:!process.env.DAZI_XLSX},()=>temporary(async p=>{
   const call=(...args)=>{const x=cli(...args);assert.equal(x.status,0,x.stderr);return x.stdout;};

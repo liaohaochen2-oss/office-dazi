@@ -64,7 +64,7 @@ async function main() {
   const map=config(c);
   if(cmd==='demo'){
     assert(!flags.length,'演示只接受输出目录');
-    flags.push(example('北京.csv'),example('成都.csv'),'--right',example('回款.csv'));
+    flags.push(example('beijing.csv'),example('chengdu.csv'),'--right',example('payments.csv'));
   }
   const sep=flags.indexOf('--right');
   const files=sep<0?flags:flags.slice(0,sep),refs=sep<0?[]:flags.slice(sep+1);
