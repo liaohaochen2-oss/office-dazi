@@ -166,26 +166,7 @@ function build(rows) {
   return {wb,end};
 }
 
-// 用两份模拟工作簿走完整的导出、重新导入、统计流程。
-async function demoFiles(dir) {
-  const samples=[
-    ["北京", [["订单编号","分公司","销售额（元）"],["0012","北京","12,800.50"],["A-02","北京",2200],["X-03","北京",3000],["合计",null,18000.50]]],
-    ["成都", [["成都销售明细",null,null],[null,null,null],["订单金额(万元)","销售单号","所属分公司"],[1.25,"B-04","成都"],[0.3,"X-03","成都"],[null,"B-06","成都"],[0,"B-07","成都"]]]
-  ];
-  const files=[];
-  for (const [city,values] of samples) {
-    const book=fresh(), sheet=book.worksheets.add("销售");
-    sheet.getRange("A1:C"+values.length).values=values;
-    format(sheet,[24,20,20],values.length,city==="北京"?"A1:C1":"A3:C3");
-    book.recalculate();
-    const file=path.join(dir,city+".xlsx");
-    await (await SpreadsheetFile.exportXlsx(book)).save(file);
-    files.push(file);
-  }
-  return files;
-}
-
-async function verify(wb,rows,end,demo) {
+async function verify(wb,rows,end) {
   const s=wb.worksheets.getItemAt(0), d=wb.worksheets.getItemAt(1);
   assert.equal(s.name,"分公司汇总");
   assert.equal(d.name,"订单核对");
@@ -207,41 +188,24 @@ async function verify(wb,rows,end,demo) {
   }
   const skipped=s.getRange("C"+(end+2)).values[0][0];
   assert.equal(report.at(-1)[1]+skipped,rows.length);
-  if (demo) {
-    assert.deepEqual(report.at(-1),["合计",7,4,3,27500.5]);
-    assert.equal(saved[0][0],"0012");
-    assert.equal(saved[4][4],12500);
-    const audit=await wb.inspect({kind:"table",range:"分公司汇总!B5:F8",include:"values,formulas",tableMaxRows:5,tableMaxCols:6});
-    console.log(audit.ndjson);
-    console.log((await wb.inspect({kind:"match",searchTerm:"#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A|#NUM!|#NULL!|#SPILL!|#CALC!",options:{useRegex:true,maxResults:10}})).ndjson);
-    if(process.env.DAZI_PREVIEW) {
-      for (const [tab,range] of [[s,"A1:F12"],[d,"A1:I9"]]) {
-        const img=await wb.render({sheetName:tab.name,range,scale:1,format:"png"});
-        await fs.writeFile(path.join(process.env.DAZI_PREVIEW,tab.name+".png"),new Uint8Array(await img.arrayBuffer()),{flag:"wx"});
-      }
-    }
-    d.getRange("C6").values=[[1.26]];
-    wb.recalculate();
-    assert.equal(s.getRange("F8").values[0][0],27600.5);
-  }
   return {明细:report.at(-1)[1],已计入:report.at(-1)[2],待复核:report.at(-1)[3],汇总行:skipped,已计入元:report.at(-1)[4]};
 }
 
 async function main() {
   const [op,...args]=process.argv.slice(2);
   if (op==="inspect" && args.length) return extract(args,true);
-  const [out,...input]=args, demo=op==="demo";
-  assert(/\.xlsx$/i.test(out) && (demo && !input.length || op==="merge" && input.length),
-    "用法：inspect 输入.xlsx … | merge 新结果.xlsx 输入.xlsx … | demo 演示.xlsx");
+  const [out,...input]=args;
+  assert(/\.xlsx$/i.test(out) && (op==="merge" && input.length),
+    "用法：inspect 输入.xlsx … | merge 新结果.xlsx 输入.xlsx …");
   const tmp=await fs.mkdtemp(path.join(path.dirname(out),".dazi-"));
   try {
-    const rows=await extract(demo ? await demoFiles(tmp) : input,false);
+    const rows=await extract(input,false);
     const {wb,end}=build(rows);
     wb.recalculate();
     const file=path.join(tmp,"output.xlsx");
     await (await SpreadsheetFile.exportXlsx(wb)).save(file);
     const saved=await readBook(file);
-    const result=await verify(saved,rows,end,demo);
+    const result=await verify(saved,rows,end);
     await fs.copyFile(file,out,fs.constants.COPYFILE_EXCL);
     console.log(JSON.stringify({输出:out,...result}));
   } finally { await fs.rm(tmp,{recursive:true,force:true}); }

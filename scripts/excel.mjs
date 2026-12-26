@@ -5,22 +5,9 @@ import assert from 'node:assert/strict';
 import {tables,detail,safeName} from './io.mjs';
 import {str} from './core.mjs';
 
+import {readBusinessWorkbook} from './workbook.mjs';
 const open=bytes=>SpreadsheetFile.importXlsx(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
-export async function read(bytes) {
-  const b=await open(bytes);
-  await b.inspect({kind:'sheet',include:'id,name',maxChars:1200});
-  const result=[];
-  for(const s of b.worksheets.items) {
-    const range=s.getUsedRange();
-    if(!range) continue;
-    assert(range.rowCount*range.columnCount<5000000,s.name+' 数据区域过大，请清除多余格式或分批处理');
-    const data=range.values,fx=range.formulas;
-    for(let i=0;i<data.length;i++) for(let j=0;j<data[i].length;j++)
-      if(fx[i]?.[j]) data[i][j]=fx[i][j];
-    result.push({name:s.name,data,fx,start:range.rowIndex+1});
-  }
-  return result;
-}
+export const read=bytes=>readBusinessWorkbook(bytes,SpreadsheetFile);
 const fresh=()=>Workbook.create({defaultFont:'Helvetica Neue'});
 function col(n) {
   let v='';
@@ -54,6 +41,12 @@ function grid(s,rows,index) {
   }
   base(area);
   band(s.getRangeByIndexes(0,0,1,head.length));
+  if(s.name==='差异清单'&&count>1) {
+    for(let i=1;i<count;i++){
+      const n=Math.max(...rows[i].slice(-2).map(v=>v.split('\n').reduce((a,line)=>a+Math.max(1,Math.ceil(width(line)/36)),0)));
+      if(n>1) s.getCell(i,0).format.rowHeight=Math.min(400,18*n+6);
+    }
+  }
   head.forEach((h,i)=>{
     const max=rows.slice(0,300).reduce((w,r)=>Math.max(w,width(r[i])+3),Math.max(width(h)+6,15));
     s.getCell(0,i).format.columnWidth=Math.min(max,58);
@@ -63,6 +56,17 @@ function grid(s,rows,index) {
       body.setNumberFormat(amount);
       body.format.columnWidth=Math.max(20,Math.min(max,58));
     }
+    if(s.name==='差异清单'&&h.endsWith('位置')){
+      body.format.wrapText=true;
+      body.format.columnWidth=42;
+    }
+    if(h==='异常类型') {
+      body.format.horizontalAlignment='center';
+      body.format.font.bold=true;
+      body.format.font.color='#854706';
+      body.format.fill='#FFF2D7';
+    }
+    if(s.name==='差异清单'&&h==='建议处理') body.format.horizontalAlignment='center';
     if(h==='统计周期') body.format.horizontalAlignment='center';
     if(h==='处理状态'||h==='关联结果') {
       body.format.horizontalAlignment='center';
@@ -118,6 +122,17 @@ function summary(s,m,t) {
   s.getRange('D6').conditionalFormats.add('cellIs',{operator:'greaterThan',formula:0,format:{fill:'#FFF0CD',font:{color:'#874307'}}});
   s.getRange('B7').values=[['只统计已计入行。请按来源表和行号核对异常，修正原始数据后重新生成。']];
   s.getRange('B7').format.font.italic=true;
+  if(m.audit) {
+    s.getRange('G5').values=[['对账待办（项）']];
+    band(s.getRange('G5'));
+    if(m.pending.length){
+      const k=col(c.join.key.length+1);
+      s.getRange('G6').formulas=[["=COUNTA('差异清单'!"+k+"2:"+k+(m.pending.length+1)+")"]];
+    } else s.getRange('G6').values=[[0]];
+    s.getRange('G6').format.font.bold=true;
+    s.getRange('G6').conditionalFormats.add('cellIs',{operator:'greaterThan',formula:0,format:{fill:'#FFF0CD',font:{color:'#874307'}}});
+    if(m.pending.length) s.getRange('B7').values=[['待复核按主表行计。对账待办包含右表独有记录，按匹配键合并，缺键的每行单列。见「差异清单」。']];
+  }
   const plots=[];
   function series(list,idx,name,keyRange,trend) {
     if(!list.length) return;
@@ -129,8 +144,14 @@ function summary(s,m,t) {
     const vals=s.getRangeByIndexes(9,idx,list.length,2);
     vals.formulas=list.map((g,i)=>{
       const key=letter+(10+i);
-      const criterion=/[~?*]|^[=<>]/.test(g.key)?'"="&SUBSTITUTE(SUBSTITUTE(SUBSTITUTE('+key+',"~","~~"),"*","~*"),"?","~?")':key;
-      const test=keyRange+','+criterion+','+state+',"已计入"';
+      if(!trend){
+        // SUMIFS is case-insensitive and may merge "001" with "1".
+        // A nonnumeric prefix keeps both sides textual even in engines
+        // which otherwise coerce numeric-looking arguments of EXACT.
+        const exact='--EXACT("k"&'+keyRange+',"k"&'+key+'),--('+state+'="已计入")';
+        return ['=SUMPRODUCT('+exact+','+metric+')','=SUMPRODUCT('+exact+')'];
+      }
+      const test=keyRange+','+key+','+state+',"已计入"';
       return ['=SUMIFS('+metric+','+test+')','=COUNTIFS('+test+')'];
     });
     vals.format.horizontalAlignment='right';
@@ -154,8 +175,7 @@ function numberCheck(got,expected) {
 async function save(book,file,check) {
   book.recalculate();
   const blob=await SpreadsheetFile.exportXlsx(book);
-  await blob.save(file);
-  await fs.rm(file+'.inspect.ndjson',{force:true});
+  await fs.writeFile(file,blob.data,{flag:'wx',mode:0o600});
   const saved=await open(await fs.readFile(file));
   await check(saved);
 }
@@ -169,6 +189,19 @@ function checkGrid(s,rows) {
       (typeof v==='number'&&typeof got==='number'&&Math.abs(v-got)<1e-8),s.name+' 数据回读失败 '+col(j+1)+(i+1));
   }
 }
+export async function exportResult(dir,rows) {
+  const b=fresh(),s=b.worksheets.add('处理结果');
+  grid(s,rows,0);
+  await save(b,path.join(dir,'处理结果.xlsx'),async saved=>{
+    const result=saved.worksheets.getItemAt(0);
+    checkGrid(result,rows);
+    if(process.env.DAZI_PREVIEW){
+      const range='A1:'+col(rows[0].length)+Math.min(rows.length,16);
+      const image=await saved.render({sheetName:result.name,range,scale:1,format:'png'});
+      await fs.writeFile(path.join(process.env.DAZI_PREVIEW,'处理结果.png'),new Uint8Array(await image.arrayBuffer()),{flag:'wx'});
+    }
+  });
+}
 export async function exportBook(dir,m,template) {
   const t=tables(m),b=fresh(), s=b.worksheets.add('数据概览');
   for(const [i,[name,data]] of Object.entries(t).entries()) grid(b.worksheets.add(name),data,i);
@@ -177,6 +210,7 @@ export async function exportBook(dir,m,template) {
     const top=wb.worksheets.getItemAt(0);
     assert.equal(top.name,s.name);
     assert.equal(top.charts.items.length,charts);
+    if(m.audit) assert.equal(top.getRange('G6').values[0][0],m.pending.length);
     const st=m.stats;
     const values=top.getRange('B6:F6').values[0];
     assert.deepEqual(values.slice(0,4),[m.rows.length,st.accepted,st.review,st.skipped]);

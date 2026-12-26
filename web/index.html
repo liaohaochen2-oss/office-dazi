@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#164940">
+<title>办公搭子 · 本地工作台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/desk.css">
+<link rel="stylesheet" href="/timer-panel.css">
+<link rel="stylesheet" href="/task-panel.css">
+<link rel="stylesheet" href="/multi-panel.css">
+<script type="module" src="/desk.js"></script>
+</head>
+<body>
+<aside id="rail">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#096b59"/><path fill="#bbefd7" d="M6 9h11a7 7 0 0 1 7 7v6H13a7 7 0 0 1-7-7z"/><path fill="#fff" d="M30 27H19a7 7 0 0 1-7-7v-6h11a7 7 0 0 1 7 7z"/><path fill="#52c199" d="M12 14h11l1 2v6H13l-1-2z"/></svg>办公搭子</div>
+  <nav id="menu"></nav>
+  <div class="sidefoot"><button data-act="help" id="help">功能指南</button><button data-act="env" id="env">环境检查</button><small>办公搭子　3.5.0</small></div>
+</aside>
+<main>
+<header><div id="crumb"></div><div class="controls"><button id="jump" data-act="search" aria-label="搜索工具、模板、文件"></button><span id="local">本机处理</span><button class="icon" id="refresh" data-act="reload" aria-label="刷新" title="刷新"></button><button class="ghost" id="folder" data-act="folder">工作目录</button></div></header>
+<div id="content" tabindex="-1"><p>正在连接本地工作台…</p></div>
+</main>
+<dialog id="dialog"></dialog>
+<dialog id="transfer" aria-labelledby="importHeading"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="picker" multiple hidden>
+</body></html>

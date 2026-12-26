@@ -1,0 +1,157 @@
+/* Local multi-table learning and reuse. All controls stay in the desk dialog. */
+.multiCallout{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:19px 22px;margin:18px 0;background:#edf7f2;border:1px solid #cde6d9;
+  border-radius:14px;color:var(--dark)
+}
+.multiCallout p{font-size:13px;margin-top:4px;color:#426158}
+.multiCallout .actions,.multiCallout>button{flex:none}
+.multiForm .multiLead{gap:6px;margin-bottom:16px}
+.multiLead button,.multiSearch button{padding:5px}
+.multiControls{margin:0;padding:0;border:0;min-width:0}
+.multiControls:disabled{opacity:.7}
+.multiSetup{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:14px}
+.multiSetup section{padding:16px;border-radius:13px;border:1px solid var(--border);min-width:0}
+.multiSetup h3{display:flex;align-items:center;gap:9px}
+.multiSetup h3>span{display:inline-grid;place-items:center;border-radius:50%;width:24px;height:24px;background:var(--pale);color:var(--jade);font-size:13px}
+.multiGoal{background:#f8faf9}
+.multiGoal .field{margin:14px 0 10px}
+.multiGoal small,.multiFiles small{display:block}
+.multiFiles .bar:first-child{margin:0 0 8px;gap:5px}
+.multiFiles [data-count]{color:var(--jade);font-weight:550}
+.multiSearch{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:5px 0}
+.multiSearch input[type=search]{height:35px;font-size:13px;padding:6px 9px;flex:1}
+.multiEmpty{margin-top:12px}
+.multiList{overflow:auto;max-height:197px;scrollbar-gutter:stable}
+.multiList label{cursor:pointer;padding:8px;border-radius:7px;min-height:40px;font-size:13px}
+.multiList label:hover{background:var(--paper)}
+.multiList label:has(:checked){background:var(--pale);color:var(--jade)}
+.multiList label:has(:disabled){color:var(--muted);cursor:default}
+.multiList label small{margin-left:auto;flex-shrink:0}
+.multiList input,.multiFormat input{flex-shrink:0;margin:0}
+.multiFormat{font-size:13px;margin:14px 0 0;cursor:pointer}
+.multiForm [data-order] details{margin-top:10px;font-size:13px}
+.multiForm [data-order] ol{padding-left:24px;margin:3px 0;border:1px solid var(--border);border-radius:9px}
+.multiForm [data-order] li div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 8px}
+.multiForm [data-order] button{flex:none}
+.multiForm [data-order] button:disabled{visibility:hidden}
+.multiForm #preview:not(:empty){margin-top:18px;scroll-margin:14px 0 98px;outline:none}
+.multiForm footer button:disabled{cursor:wait}
+.multiPass,.multiTrail{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.multiPass{color:var(--jade);font-size:16px;margin:18px 0 10px}
+.multiPass span{display:inline-block;padding:3px 10px;background:var(--pale);font-size:12px;border-radius:20px}
+.multiMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);border-radius:12px;padding:12px 0}
+.multiMetrics div{padding:0 16px;min-width:0}
+.multiMetrics div+div{border-left:1px solid var(--border)}
+.multiMetrics strong{display:block;font-size:17px;line-height:1.4}
+.multiMetrics div:last-child strong{color:var(--jade)}
+.multiCheck{margin-top:8px;color:var(--jade)}
+.multiSteps{margin:16px 0;padding:15px 18px;border-radius:12px;background:#f5f8f7}
+.multiSteps ol,.multiTrail ol{padding-left:22px;margin:6px 0 0;font-size:13px}
+.multiSteps li{padding:4px 0 4px 2px}
+.multiSteps li::marker{color:var(--jade);font-weight:650}
+.multiTrail{padding:10px 12px;background:#f4f7f6;border-radius:10px;margin:10px 0}
+.multiTrail button{flex:none}
+.multiQuestion{padding:16px 18px;background:#fff7e9;border:1px solid #efddc0;border-radius:13px}
+.multiQuestion strong{font-size:12px;color:var(--amber)}
+.multiQuestion h3{margin:4px 0 10px}
+.multiQuestion button{width:100%;justify-content:space-between;margin:0 0 8px;text-align:left;font-weight:500}
+.multiQuestion button b{color:var(--jade);font-size:18px;flex:none}
+.multiQuestion button:hover{background:#fbfefc;border-color:var(--jade)}
+.multiSummary h3 small{margin-left:5px;font-weight:400}
+.multiSummary .scroll{max-height:260px}
+.multiSummary .multiTotals{max-height:410px}
+.multiTotals .multiGap td{font-size:12px;color:var(--muted);padding-block:6px}
+.multiTotals tfoot{color:var(--jade);background:var(--pale);font-weight:650}
+.multiTotals td{font-variant-numeric:tabular-nums}
+@media(max-width:960px){
+  .multiCallout{flex-wrap:wrap}
+  .multiCallout .actions{flex:0 1 auto}
+}
+@media(max-width:700px){
+  .multiSetup{grid-template-columns:minmax(0,1fr);gap:10px}
+  .multiSetup section,.multiCallout,.multiQuestion,.multiSteps{padding:12px}
+  .multiSetup .field{margin:8px 0}
+  .multiForm .multiLead{margin-bottom:10px}
+  .multiMetrics div{padding:0 8px}
+  .multiMetrics strong{font-size:14px}
+  .multiForm footer{gap:5px}
+  .multiForm footer button{padding:8px 9px;font-size:13px}
+  .multiTrail{flex-wrap:wrap}
+}
+.multiEvidence details{border-bottom:1px solid var(--border);padding:5px 0;font-size:13px}
+.multiEvidence details:first-child[open]{border:0;border-radius:10px;background:#fff7e8;padding:8px 14px;color:#804c16}
+.multiEvidence details:first-child[open] summary{color:inherit}
+.multiEvidence ul{padding-left:18px;margin:4px 0}
+.multiEvidence li+li{margin-top:4px}
+.multiSteps details{font-size:13px;margin-top:5px}
+.multiSteps details ol{padding-left:26px}
+.multiMacro{border-top:1px solid var(--border);margin-top:13px}
+.multiMacro [data-macro-hint]{color:var(--jade)}
+.multiFiles .singleLearn{border-top:1px solid var(--border);margin-top:8px;padding-top:4px}
+.singleLearn button{padding:4px 0}
+.multiPivot,.multiVba{padding:14px 16px;border:1px solid var(--border);border-radius:12px;margin-top:12px}
+.multiPivot dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0;gap:8px}
+.multiPivot dt{color:var(--muted);font-size:12px}
+.multiPivot dd{margin:4px 0 0;color:var(--dark)}
+.multiPivot span{display:inline-block;padding:2px 7px;margin:0 5px 4px 0;border-radius:5px;color:var(--jade);background:var(--pale);max-width:100%}
+.multiPivot details,.multiPivot dd,.multiVba ol{font-size:13px}
+.multiVba{background:#f5f8fc;border-color:#dce5ee}
+.multiVba ol{padding-left:20px;margin:6px 0 0}
+.multiVba li+li{padding-top:4px}
+@media(max-width:540px){
+  .multiPivot dl{grid-template-columns:1fr}
+  .multiPivot dl div{display:grid;grid-template-columns:70px 1fr;align-items:baseline}
+  .multiPivot dd{margin:0}
+}
+
+/* Switch the preview measure without changing the learned job or its stamp. */
+.multiPivot .multiMethod{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.multiPivot .multiMethod b{font-weight:550}
+.multiPivot .multiMethod span{flex:none;max-width:50%}
+.multiFlow{margin:12px 0;border-block:1px solid #dce5ee;padding:10px 0}
+.multiFlow h4{margin:0;font-size:13px}
+.multiFlow ul{list-style:none;padding:0;margin:6px 0}
+.multiFlow li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:13px;padding:4px 0}
+.multiFlow span:first-child{font-size:12px;color:var(--muted);white-space:nowrap}
+.multiFlow strong{color:var(--jade);font-weight:600;text-align:right}
+.multiMacroSteps{margin-top:10px;font-size:13px}
+.multiMeasures{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.multiMeasures button{min-height:36px;padding:7px 13px;background:white;border:1px solid var(--border);font-size:13px;max-width:100%;white-space:normal;overflow-wrap:anywhere;transition:none}
+.multiMeasures button:hover{border-color:var(--jade)}
+.multiMeasures button[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:white}
+.multiSlice{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.multiSlice strong{font-size:13px;color:var(--jade)}
+.multiSummary .multiGrid{isolation:isolate;margin-top:0;overscroll-behavior-x:contain;max-height:min(420px,55vh)}
+.multiGrid table{border-collapse:separate;border-spacing:0}
+.multiGrid th,.multiGrid td{padding:9px 11px;text-align:right;min-width:100px}
+.multiGrid thead{position:sticky;top:0;z-index:4}
+.multiGrid th{position:static;top:auto;text-align:center;white-space:normal;overflow-wrap:anywhere;font-weight:550}
+.multiGrid thead th{box-shadow:inset 1px 0 #dce7e1}
+.multiGrid thead tr:not(:first-child) th{background:#f2f8f4}
+.multiGrid tbody th{background:white;color:var(--ink)}
+.multiGrid tbody tr:hover>*{background-color:#f6faf8}
+.multiGrid .multiFixed,.multiGrid .multiSum{position:sticky;z-index:2;max-width:155px}
+.multiGrid .multiFixed{left:0;text-align:left;box-shadow:inset -1px 0 var(--border)}
+.multiGrid .multiFixed span+span::before{content:' · ';color:var(--muted)}
+.multiGrid .multiSum{right:0;box-shadow:inset 1px 0 var(--border)}
+.multiGrid tbody .multiSum{background:#f2f8f4;color:var(--dark);font-weight:600}
+.multiGrid tfoot{position:sticky;bottom:0;z-index:3}
+.multiGrid tfoot th,.multiGrid tfoot td{color:var(--jade);background:var(--pale);font-weight:650;border-top:1px solid #cce5da}
+.multiGrid .multiGap td{text-align:left}
+.multiGrid .multiGap span{position:sticky;left:12px}
+.multiGrid .multiPath{display:none}
+@media(max-width:540px){
+  .multiFlow li{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+  .multiFlow li span:nth-child(2){grid-row:2;grid-column:1/-1}
+  .multiFlow strong{grid-column:2;grid-row:1}
+  .multiPivot dl .multiMethod{display:flex}
+  .multiMeasures button{padding:7px 10px;min-height:40px}
+  .multiGrid th,.multiGrid td{font-size:12px;padding:7px 8px;min-width:84px}
+  .multiGrid th[scope=colgroup]{font-size:0;padding-block:0;line-height:0;border:0}
+  .multiGrid .multiPath{display:block;color:var(--muted);font-weight:400;font-size:11px}
+  .multiGrid .multiFixed,.multiGrid .multiSum{min-width:66px;max-width:24vw;overflow-wrap:anywhere;white-space:normal}
+  .multiGrid .multiFixed span{display:block}
+  .multiGrid .multiFixed span+span::before{content:none}
+  .multiGrid tbody .multiFixed span+span{font-weight:400;color:var(--muted)}
+}

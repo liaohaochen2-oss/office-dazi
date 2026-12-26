@@ -1,0 +1,61 @@
+.timerBoard{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.timerOverview,.timerFoot,.timerAlert,.timerIdentity,.timerCycle,.timerTimes dd,.timerMore>div{
+  display:flex;align-items:center;gap:8px
+}
+.timerOverview,.timerFoot,.timerAlert{justify-content:space-between}
+.timerOverview{flex-wrap:wrap;color:var(--muted);font-size:13px}
+.timerOverview strong{color:var(--amber);font-weight:550}
+.timerCard.panel{padding:18px 20px 9px;overflow-wrap:anywhere}
+.timerCard.timerAttention{border-color:#eadac0}
+.timerMain{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,1.15fr);gap:16px;align-items:center}
+.timerIdentity{gap:13px;min-width:0}
+.timerIdentity .tile{margin:0}
+.timerIdentity h2{font-size:16px;line-height:1.45;letter-spacing:0}
+.timerCycle{margin-top:5px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.timerCycle .badge{padding:1px 7px}
+.timerTimes{margin:0;display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+.timerTimes>div{border-left:1px solid var(--border);padding-left:17px}
+.timerTimes dt{color:var(--muted);font-size:12px;margin-bottom:4px}
+.timerTimes dd{min-height:26px;margin:0;font-size:14px;line-height:1.5;flex-wrap:wrap;gap:4px 7px}
+.timerTimes dd span:not(.badge){font-size:13px}
+.timerAlert{margin-top:14px;padding:10px 13px;border-radius:9px;background:#fff6e8;color:#864d15;font-size:13px;gap:15px}
+.timerAlert>div{min-width:0}
+.timerAlert p,.timerAlert .note{color:inherit;margin:0;padding:0;background:none}
+.timerAlert p+p,.timerAlert details+p{margin-top:4px}
+.timerAlert button{flex:none;padding:8px 13px;font-size:13px}
+.timerAlert .ghost{color:var(--jade)}
+.timerCard>.timerAlert:last-child{margin-bottom:9px}
+.timerReason summary{color:inherit;font-weight:450;padding:0}
+.timerReason summary strong{color:var(--jade);font-weight:550}
+.timerReason:not([open]) summary>strong,.timerReason[open] summary>span{display:none}
+.timerReason[open] p{padding-top:7px;white-space:pre-wrap}
+.timerCard summary:focus-visible{outline:3px solid #2fa98855;outline-offset:2px;border-radius:4px}
+.timerFoot{border-top:1px solid #edf1ef;margin-top:14px;padding-top:6px;flex-wrap:wrap;font-size:13px;gap:2px 10px}
+.timerAlert+.timerFoot{margin-top:9px;border-top:0;padding-top:0}
+.timerFoot>.actions{margin-left:auto;gap:4px}
+.timerFoot .link{padding:7px 9px}
+.timerMore summary{font-weight:500;color:#526861;padding:7px 0}
+.timerMore summary:hover{color:var(--jade)}
+.timerMore[open]{flex-basis:100%}
+.timerMore>div{flex-wrap:wrap;gap:4px 16px;color:var(--muted);padding:5px 11px;background:var(--paper);border-radius:8px}
+.timerMore>div .link{padding:5px 0}
+@media(max-width:950px){
+  .timerMain{grid-template-columns:minmax(0,1fr);gap:13px}
+  .timerTimes>div:first-child{border:0;padding-left:0}
+}
+@media(max-width:600px){
+  .timerCard.panel{padding:15px 14px 6px}
+  .timerIdentity{gap:10px}
+  .timerIdentity .tile{width:35px;height:35px}
+  .timerIdentity h2{font-size:15px}
+  .timerTimes{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .timerTimes>div{padding-left:11px}
+  .timerTimes dd{font-size:13px;align-items:flex-start}
+  .timerAlert{flex-wrap:wrap;gap:8px;padding:11px}
+  .timerAlert button{min-height:38px}
+  .timerAlert>div{flex-basis:100%}
+  .timerMore summary,.timerFoot .link{min-height:40px;padding-block:10px}
+  .timerFoot .link{padding-inline:6px}
+  .timerFoot>.actions{gap:0}
+  .timerMore>div{align-items:flex-start;flex-direction:column;padding-top:10px;gap:2px}
+}

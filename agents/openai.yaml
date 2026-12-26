@@ -1,4 +1,4 @@
 interface:
   display_name: "办公搭子"
-  short_description: "合并清洗 Excel，匹配订单与回款，按部门拆表并生成日周月报"
-  default_prompt: "请用 $office-dazi 检查我提供的表格，合并明细、标记异常并输出可复用流程。"
+  short_description: "从原表和成品学会多列多指标透视，静态解析宏循环与条件，遇歧义再问"
+  default_prompt: "请用 $office-dazi 查看我提供的文件，推荐合适的模板或已有流程，先说明会处理哪些数据，完成后列出结果和待核对事项。"

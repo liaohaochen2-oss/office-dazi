@@ -1,0 +1,73 @@
+.taskSummary{
+  margin:14px 0 18px;
+  padding:16px 18px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:#fff;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.taskHead,.taskDue,.taskTiming,.taskReasons{display:flex;flex-wrap:wrap;align-items:center}
+.taskHead{justify-content:space-between;gap:4px 10px}
+.taskHead span{font-size:12px;color:var(--muted)}
+.taskHead time{color:var(--ink)}
+.taskCounts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px}
+.taskCounts div{border-radius:10px;text-align:center;background:var(--paper);color:#51645f;padding:9px 4px}
+.taskCounts dt{font-size:12px}
+.taskCounts dd{font-size:21px;font-weight:650;margin:0;line-height:1.4}
+.taskCounts .taskReady{color:var(--jade);background:var(--pale)}
+.taskCounts .taskHeld{color:var(--amber);background:#fff3df}
+.taskSummary h4{font-size:14px;font-weight:650;line-height:1.5;margin:0}
+.taskSummary p{margin:0;line-height:1.7}
+.taskSummary .taskRemoved{font-size:12px;margin-top:2px}
+.taskDue,.taskSummary>.taskDraft{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}
+.taskDue{gap:7px 16px;justify-content:space-between}
+.taskDue .taskDraft{flex-basis:100%}
+.taskTiming,.taskReasons{padding:0;margin:0;list-style:none;gap:5px 14px}
+.taskTiming .taskLate{color:#a23c29}
+.taskReview{background:#fff6e8;border-radius:10px;margin-top:13px;padding:13px 15px;color:#7a4618}
+.taskReview p{color:inherit;margin-top:7px}
+.taskReasons{margin-top:8px;gap:6px}
+.taskReasons li{background:#fffdf9;border:1px solid #f0dec4;padding:3px 8px;border-radius:6px}
+.taskReasons strong,.taskTiming strong{white-space:nowrap}
+.taskReview small{color:#855323;display:block;margin-top:6px}
+.taskAdvice{margin-top:5px}
+.taskAdvice summary{width:fit-content;font-weight:600}
+.taskAdvice summary:focus-visible{outline:3px solid #2fa98855;outline-offset:2px;border-radius:5px}
+.taskAdvice ul{margin:4px 0 0;padding-left:19px}
+.taskAdvice li+li{margin-top:5px}
+@media(max-width:560px){
+  .taskSummary{padding:13px 12px}
+  .taskCounts{gap:5px}
+  .taskCounts dd{font-size:18px}
+  .taskDue{display:block}
+  .taskTiming{margin:7px 0;gap:6px 10px}
+  .taskTiming li{display:grid;flex:1 1 64px;font-size:12px}
+  .taskTiming strong{font-size:14px}
+  .taskReview{padding:12px}
+  .taskReasons li{font-size:12px}
+  .taskAdvice summary{padding:9px 0}
+}
+
+.taskSourceAction,.taskSourceCard,.taskSourceRef{
+  display:flex;align-items:center;justify-content:space-between;gap:10px 16px;
+  min-width:0;max-width:100%;overflow-wrap:anywhere;border-radius:12px
+}
+.taskSourceAction,.taskSourceCard{background:#f0f8f4;border:1px solid #d4e8de;padding:14px 16px}
+.taskSourceAction{margin:16px 0}
+.taskSourceAction>div,.taskSourceCard>div{min-width:0}
+.taskSourceAction button,.taskSourceCard button{flex:none;max-width:100%}
+.taskSourceAction h3,.taskSourceCard h3{color:var(--dark);font-size:14px}
+.taskSourceAction p,.taskSourceCard p{margin:4px 0 0;font-size:13px;line-height:1.65}
+.taskSourceCard .badge{display:inline-block;background:#dbeee5;color:var(--jade)}
+.taskSourceCard .note{margin:0}
+.taskSourceCard button{background:#fff;border-color:var(--border)}
+.taskSourceRef{flex-wrap:wrap;gap:4px 12px;padding:9px 12px;font-size:13px;background:var(--paper)}
+.taskSourceId{display:block;font-size:12px;color:var(--muted)}
+.taskSourceCard .taskSourceId{margin-top:6px}
+.taskSourceId code{font:inherit;font-variant-numeric:tabular-nums;color:var(--ink)}
+@media(max-width:560px){
+  .taskSourceAction,.taskSourceCard{flex-direction:column;align-items:stretch;padding:12px}
+  .taskSourceAction button,.taskSourceCard button{min-height:40px;white-space:normal}
+  .taskSourceRef{align-items:flex-start;flex-direction:column}
+}

@@ -1,77 +1,37 @@
-# 办公搭子
+# 办公搭子 · V3.5.0
 
-让 Codex 把各部门交上来的表格合成一份可以核对的报表。适合每个月换一批文件、按同一套规则处理的工作。
+把同一批原表和最终成品交给办公搭子，先核对它推断出的处理步骤，再把流程用到新一批文件。可以在 Codex 中作为 Skill 使用，也可以直接打开本机工作台。
 
-> 用 $office-dazi 合并北京和成都的销售表，按订单号核对到账流水。允许分次收款，流水号重复先别算。帮我按门店拆表，出一份月报，保留流程方便下月重跑。
+[下载正式版](https://github.com/liaohaochen2-oss/office-dazi/releases/download/v3.5.0/office-dazi-v3.5.0.zip) · [工作台操作指南](references/desk.md) · [全部功能](references/guide.md)
 
-**[下载 v1.0.0](https://github.com/liaohaochen2-oss/office-dazi/releases/tag/v1.0.0)**　[字段与流程配置](references/workflows.md)　[模拟销售月报配置](examples/monthly.json)
+## 开始使用
 
-## 快速上手
+1. 完整解压到可读写的文件夹。升级前请备份工作区、暂停定时计划，并将新版解压到新目录。
+2. 准备 Node.js 20 或更高版本，也可使用 Codex 随附的运行环境。macOS 双击 `Start-Mac.command`，Windows 双击 `Start-Windows.cmd`，或在项目目录运行 `npm start`。保持启动窗口开启。
+3. 在「工具箱 → 环境检查」查看本机可用的功能。将文件拖入收件箱，选择工具和工作表，预演后再保存。
 
-将发布包解压，目录名保持为 `office-dazi`。可以直接让 Codex 读取其中的 `SKILL.md`。需要自动发现时，将完整文件夹放在个人技能目录 `~/.agents/skills/`，或放在项目的 `.agents/skills/` 下，再打开新会话。也可以克隆到一个新目录。
+**在 Codex 中安装**　将含有 [SKILL.md](SKILL.md) 的整个 `office-dazi` 文件夹放入 `~/.agents/skills/` 或项目的 `.agents/skills/`，新开会话后用 `$office-dazi` 调用。
 
-```sh
-git clone https://github.com/liaohaochen2-oss/office-dazi.git
-cd office-dazi
-node scripts/dazi.mjs demo outputs/演示
-```
+**命令行**　在项目目录运行 `node scripts/dazi.mjs --help` 查看可用命令，运行 `npm run doctor` 检测环境。macOS 和 Linux 也可运行 `sh scripts/run.sh doctor`。
 
-在 Codex 中也可以直接说「请用 $office-dazi 跑一遍自带销售月报示例，把每种异常解释给我」。只用示例文件，不需要提供公司数据。
+## 让它学习表格处理流程
 
-### 运行环境
+- [单表学习](references/learning.md)　进入「规则学习 → 从样例学习」，选择原表与人工成品。核对去重、筛选、计算、排序和单元格差异，再决定是否启用候选版本。
+- [多表学习](references/multi.md)　选择 2–6 张原表和目标成品，支持跨级关联、双列匹配、分笔合计和多列多指标透视。透视或参考宏时可仅用一张原表。
+- [宏学习](references/macro.md)　可选 BAS 或带有可读源码的 XLSM。支持部分嵌套循环、条件分支和累加规则，仅静态解析，不执行 VBA。无法确认的写法需人工核对。
+- **确认与复用**　点「先试学」，有多种解释时按业务口径选择。检查关联路径、统计范围、合计和待复核行。保存后点「用新表复用」。当期结果一致仍需用独立批次验证。
 
-- **Excel 模式** 使用 Codex 附带的 Node.js 和 `@oai/artifact-tool`。代码包不包含该运行环境。默认查找 `~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node`。可用 `DAZI_NODE_HOME` 指向含有 `node_modules/@oai/artifact-tool` 的运行目录。若已能从本项目导入该模块，也可直接用本机 Node.js。macOS/Linux 没有系统 node 时可用 `sh scripts/run.sh demo outputs/演示`。Windows 可用 PowerShell 调用 `node scripts/dazi.mjs`。
-- **纯文本模式** 只需 Node.js 20 或以上，无需安装包、模型 API 或 Excel。运行 `node scripts/dazi.mjs demo outputs/文本演示 --csv`。支持 CSV、TSV 输入，输出 CSV、Markdown 和 JSON，此模式没有 Excel 图表。读取 XLSX 仍需上面的运行环境。
-- 脚本在本地读写文件，不主动联网。使用 AI 客户端时，表头、路径或用户交给模型的内容仍受该客户端的数据设置影响。
+## 其他办公功能
 
-## 验证示例
+| 工作 | 操作指南 |
+| --- | --- |
+| 表格整理 | [体检与脱敏](references/audit.md) · [清洗](references/clean.md) · [合并拆分](references/combine.md) · [合成 Excel](references/collect.md) |
+| 核查数据 | [跨表补列](references/lookup.md) · [两期对比](references/diff.md) · [回款核对](references/reconcile.md) · [本地查数](references/library.md) |
+| 日常办公 | [50 套岗位模板](references/catalog.md) · [归档与缺件核查](references/filing.md) · [文档处理](references/papers.md) · [任务台账](references/tasks.md) |
+| 循环处理 | [经营分析](references/analysis.md) · [汇报与多步流程](references/office.md) · [规则修订与导出](references/evolve.md) |
 
-仓库内三份 CSV 都是模拟数据。示例对账后，主表的 12 行中有 5 行计入、5 行待复核、2 行排除。已核对销售额合计 53,600.50 元，成都 35,600.00 元，北京 18,000.50 元。
+## 环境与隐私
 
-| 订单号 | 发生了什么 | 结果 |
-|---|---|---|
-| 0012 | 8,000.50 和 4,800.00 两笔合计等于订单金额 | 按一笔订单计入，保留单号前导零 |
-| B-03 | 订单 3,000 元，到账 2,400 元 | 差 600 元，待复核 |
-| X-01 | 两个门店用了相同单号 | 两行都待复核 |
-| C-04 | 原订单未填金额 | 待复核，不补零 |
-| C-05、C-06 | 一个仅在订单表，另一个仅在流水表 | 关联核对页逐项列出 |
-
-## 常用命令
-
-```sh
-# 只查看表头、列名和来源
-node scripts/dazi.mjs inspect examples/beijing.csv examples/chengdu.csv
-
-# 按流程检查数据，不产生输出文件
-node scripts/dazi.mjs run examples/monthly.json outputs/月报 examples/beijing.csv examples/chengdu.csv --right examples/payments.csv --dry-run
-
-# 正式运行，选择未使用的输出目录
-node scripts/dazi.mjs run examples/monthly.json outputs/月报 examples/beijing.csv examples/chengdu.csv --right examples/payments.csv
-
-# 使用保存下来的规则，传入下一批表格
-node scripts/dazi.mjs run outputs/月报/流程.json outputs/下期 下期销售.xlsx --right 下期回款.xlsx
-```
-
-不想做对账时，从 [通用合并](examples/clean.json) 开始。还可以使用 [按工号补列](examples/lookup.json) 或 [一对一对账](examples/compare.json)。休息日归入所在自然周，周一开始。单纯合并使用 `{"version":1}` 即可。
-
-## 交付文件
-
-- `办公搭子.xlsx` 里有带公式的概览和全部明细，按任务附上待复核、关联核对和右表明细。分组或时间点为 2 到 24 个时自动绘图。
-- `报告.md` 汇总计入金额、排除和复核情况。`核验.json` 记录原始表头、单位和行数。`流程.json` 用于重跑。
-- 按配置生成分表、重命名的原始副本或模板填报文件。拆表只包含已计入记录。原表保持不变，已有结果目录拒绝覆盖。
-
-## 使用边界
-
-适用于结构化明细表。不要直接使用扫描件、受密码保护文件、旧版 XLS、宏或复杂透视模型。每张表应有一个连续数据区，隐藏行也会读取。多层表头需指明层数。明细中的公式作为待核对文本处理，合计行不重复计算。请用文本保存工号等长标识符，已经被 Excel 截断的数字无法恢复。金额按人民币分计算，输入超出分的精度会标记复核。不同币种请分别处理。
-
-变更数据请改源表后重跑。生成时的匹配状态、排名、复核清单和拆分结果是快照。算法不判断订单条款是否合理。先用 `--dry-run` 确认统计口径，避免把部分回款误当全部销售。大表按批处理，单个 Excel 工作表的有效区域限制在 500 万个单元格以内，实际容量取决于本机内存。
-
-## 测试
-
-```sh
-npm test
-# 包含 XLSX 写入、回读和模板填报的完整测试
-DAZI_XLSX=1 npm test
-```
-
-在 PowerShell 中先运行 `$env:DAZI_XLSX="1"`，再运行 `npm test`。测试在临时目录中生成模拟数据，不会访问个人工作文件。
+- 发布包不含运行环境。仅有 Node.js 时，可处理 CSV、TSV，使用支持文本输出的命令时可加 `--csv`。大部分 Excel 读写和 PPTX 生成需要 Codex 随附的 `@oai/artifact-tool`。可通过 `DAZI_NODE_HOME` 指定运行环境目录。
+- 体检、脱敏和建库需要含 SQLite 的 Python 3.10+。文档功能的可选依赖见 [requirements.txt](requirements.txt)，可用 `DAZI_PYTHON` 指定解释器。转换 PDF 需要 LibreOffice。中文 OCR 需 macOS Vision 和命令行工具，或装有中英文语言包的 Tesseract。
+- 工作台只监听本机，处理脚本不会主动上传资料。交给 AI 客户端的内容受该客户端的数据设置影响。收件副本、规则库、资料库和结果可能含未加密的业务明细，请限制访问，只分享已核对的成品。
