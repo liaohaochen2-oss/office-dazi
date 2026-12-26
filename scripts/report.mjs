@@ -134,7 +134,7 @@ export async function report(args){
     await save('跟进清单.csv',writeCsv([['期间','分组','原行号','核对原因','建议动作','进度','报告期','报告批次'],
       ...b.tasks.map(row=>[...row,row[6]?'':batchId])]));
     if(formats.includes('docx')){
-      const r=spawnSync(pythonBin(),['-I','-X','utf8',fileURLToPath(new URL('./report.py',import.meta.url)),path.join(dir,'工作汇报.docx')],
+      const r=spawnSync(pythonBin(),['-I','-B','-X','utf8',fileURLToPath(new URL('./report.py',import.meta.url)),path.join(dir,'工作汇报.docx')],
         {input:JSON.stringify({...b,tasks:[]}),encoding:'utf8',timeout:45000});
       if(r.status!==0)throw Error('Word 生成失败，请检查 DAZI_PYTHON 和 python-docx。'+(r.error?.message||r.stderr));
     }

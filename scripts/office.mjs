@@ -21,7 +21,7 @@ export const usage=[...help3,
 export function doctor(probe=spawnSync){
 
   const env={node:process.version,artifact:false,python:false,macVision:false};
-  const py=probe(pythonBin(),['-I','-c',`import importlib.util as u,json,sys,shutil,pathlib
+  const py=probe(pythonBin(),['-I','-B','-c',`import importlib.util as u,json,sys,shutil,pathlib
 d={k:u.find_spec(k) is not None for k in ['xlsxwriter','openpyxl','pptx','docx','lxml','pypdfium2','PIL']}
 try:
     import sqlite3

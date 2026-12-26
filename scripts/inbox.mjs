@@ -156,7 +156,7 @@ function documentHints(files){
   const text=new Map();
   for(let i=0;i<items.length;i+=24){
     const batch=items.slice(i,i+24);
-    const r=spawnSync(pythonBin(),['-I','-X','utf8',fileURLToPath(new URL('./inbox_text.py',import.meta.url))],
+    const r=spawnSync(pythonBin(),['-I','-B','-X','utf8',fileURLToPath(new URL('./inbox_text.py',import.meta.url))],
       {input:JSON.stringify(batch.map(f=>f.absolute)),encoding:'utf8',timeout:18000,maxBuffer:2*1024*1024});
     if(r.status!==0)continue;
     try{JSON.parse(r.stdout).forEach((v,j)=>text.set(batch[j].file,v));}catch{}

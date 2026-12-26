@@ -132,7 +132,7 @@ export async function papers(command,args){
 }
 
 async function produce(command,input,output,rows,options,fields){
-  const py=spawnSync(pythonBin(),['-I','-X','utf8',fileURLToPath(new URL('./papers.py',import.meta.url))],{
+  const py=spawnSync(pythonBin(),['-I','-B','-X','utf8',fileURLToPath(new URL('./papers.py',import.meta.url))],{
     input:JSON.stringify({command,input,output,rows,...options}),encoding:'utf8',maxBuffer:128*1024*1024
   });
   if(py.error) throw Error('无法调用 Python，请检查 DAZI_PYTHON 或拆分大批次。'+py.error.message);

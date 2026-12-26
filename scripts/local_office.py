@@ -76,7 +76,10 @@ def read(data):
         part='xl/workbook.xml'
         wb=xml(z.read(part)); rels=links(z,part)
         def rich(c):
-            return re.sub(r'_x([0-9a-fA-F]{4})_',lambda m:chr(int(m[1],16)),''.join(t.text or '' for t in c.xpath('./m:t|./m:r/m:t',namespaces={'m':NS}))).replace('\r\n','\n').replace('\r','\n')
+            # Apply escapes per run so a literal escape split across runs survives.
+            def decode(t):
+                return re.sub(r'_x([0-9a-fA-F]{4})_',lambda m:chr(int(m[1],16)),t.text or '')
+            return ''.join(decode(t) for t in c.xpath('./m:t|./m:r/m:t',namespaces={'m':NS}))
         strings=[rich(c) for c in xml(z.read('xl/sharedStrings.xml'))] if 'xl/sharedStrings.xml' in z.namelist() else []
         styles=xml(z.read('xl/styles.xml')) if 'xl/styles.xml' in z.namelist() else E.Element('styles')
         custom={int(x.get('numFmtId')):x.get('formatCode') for x in styles.findall('{*}numFmts/{*}numFmt')}
@@ -179,6 +182,7 @@ def emit(book,s):
             style=form(specs[j]) if specs[j] else None
             if j<len(fx) and fx[j]:
                 w.write_formula(i,j,fx[j],style,v if v is not None else '')
+            elif v=='':w.write_blank(i,j,None,style)
             elif isinstance(v,str):
                 if len(v)>32767:raise ValueError('单元格内容超出 Excel 限制')
                 w.write_string(i,j,v,style)
@@ -381,7 +385,7 @@ def slides(b):
                           ink if i else 'FFFFFF',not i,j>0)
     page(b['title'],b.get('label') or '',b.get('note') or b['scope'],True)
     headline='本期'+short(b['value'],10)+('暂估 ' if b.get('unitReview') else '合计 ')+b['amount']
-    table(page(headline,b.get('note') or b['scope'],b['scope']),b['comparison'])
+    table(page(headline,b.get('note') or b['scope'],b.get('unitNote') or b['scope']),b['comparison'])
     table(page(b['ranking'],b['lead'],b.get('detail') or b['scope']),b['table'])
     end=page('需要核对的事项',b['scope'],'请先核对统计范围和异常明细。')
     for i,line in enumerate(b['highlights'][:3]):box(end,48,145+66*i,858,60,short(line,48),16)
@@ -404,4 +408,6 @@ if __name__=='__main__':
     try:sys.stdout.buffer.write(main())
     except Exception as e:
         if os.environ.get('DAZI_DEBUG'):raise
+        if sys.argv[1]=='read' and not re.search('[一-龥]',str(e)):
+            sys.exit('无法读取工作簿，请检查是否损坏或加密，再另存为 XLSX。')
         sys.exit('本地办公引擎处理失败，请核对文件和环境。'+str(e)[:200])

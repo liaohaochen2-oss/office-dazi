@@ -7,13 +7,15 @@ import {pythonBin} from './platform.mjs';
 
 export function officeIO(mode,data){
   return new Promise((resolve,reject)=>{
-    const p=spawn(pythonBin(),['-I','-X','utf8',fileURLToPath(new URL('./local_office.py',import.meta.url)),mode],{windowsHide:true,timeout:300000});
+    const p=spawn(pythonBin(),['-I','-B','-X','utf8',fileURLToPath(new URL('./local_office.py',import.meta.url)),mode],{windowsHide:true});
+    const timer=setTimeout(()=>p.kill(),300000).unref();
+    p.once('close',()=>clearTimeout(timer));
     let size=0;
     const chunks=[],errors=[];
     p.stdout.on('data',x=>{if((size+=x.length)>768*1024*1024)p.kill();else chunks.push(x)});
     p.stderr.on('data',x=>errors.push(x));
     p.stdin.on('error',e=>{if(e.code!=='EPIPE')reject(e)});
-    p.on('error',()=>reject(Error('找不到本地办公引擎，请完整安装桌面版。')));
+    p.on('error',()=>reject(Error('找不到本地 Python 办公引擎，请完整安装桌面版。')));
     p.on('close',code=>{
       if(code!==0)return reject(Error(Buffer.concat(errors).toString().trim().slice(-1200)||'文件处理超时或超出内存限制，请分批处理'));
       resolve(Buffer.concat(chunks));

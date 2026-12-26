@@ -367,7 +367,7 @@ async function saveXlsx(stage,{name,headers,rows,numbers},native){
   const values=check.values;
   for(const [i,row] of data.entries())for(const [j,v] of row.entries()){
     const got=values[i]?.[j]??'';
-    const expected=typeof v==='string'?v.replace(/\r\n?/g,'\n'):v;
+    const expected=v;
     assert(expected===got,name+' 第 '+(i+1)+' 行第 '+(j+1)+' 列回读不一致，请改用 CSV');
   }
 }

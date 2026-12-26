@@ -82,7 +82,7 @@ with tempfile.TemporaryDirectory() as tmp:
 const d=await startDesk(process.argv[1],{watch:false});
 try{if(!(await fetch(d.link)).ok)throw Error('desktop failed')}finally{await d.close()}
 """,tmp,cwd=base,env=env)
-    run(py,'-I','-c',"""import sys,docx,os
+    run(py,'-I','-B','-c',"""import sys,docx,os
 from pathlib import Path
 p=Path(sys.argv[1])
 doc=docx.Document()
@@ -92,12 +92,13 @@ doc.save(p/'check.docx')
     run(node,'scripts/dazi.mjs','convert',Path(tmp)/'check.docx',Path(tmp)/'pdf',cwd=base,env=env)
     assert list(Path(tmp).rglob('*.pdf'))
     if win:
-        run(py,'-I','-c',"from PIL import Image;import sys;Image.new('RGB',(100,100),'white').save(sys.argv[1])",Path(tmp)/'check.png')
+        run(py,'-I','-B','-c',"from PIL import Image;import sys;Image.new('RGB',(100,100),'white').save(sys.argv[1])",Path(tmp)/'check.png')
         run(node,runtime/'ocr.cjs',Path(tmp)/'check.png',cwd=base,env=env,timeout=120)
 if win:
     run(Path(os.environ['ProgramFiles(x86)'])/'Inno Setup 6/ISCC.exe','/Qp',root/'packaging/windows.iss')
 else:
-    if 'com.apple.FinderInfo' in os.listxattr(app):os.removexattr(app,'com.apple.FinderInfo')
+    if b'com.apple.FinderInfo' in subprocess.check_output(['xattr',app]).splitlines():
+        run('xattr','-d','com.apple.FinderInfo',app)
     run('codesign','--force','--sign','-',app)
     run('codesign','--verify',app)
     run('hdiutil','create','-quiet','-volname','办公搭子 4.0','-srcfolder',dist/'image','-format','UDZO',dist/('OfficeDazi-4.0.0-macOS-'+('arm64' if arm else 'x64')+'.dmg'))
