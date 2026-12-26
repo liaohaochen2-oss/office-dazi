@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import fs from 'node:fs/promises';
-import os from 'node:os';
+
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {createRequire} from 'node:module';
+
 import {parseArgs} from 'node:util';
 import assert from 'node:assert/strict';
 import {commands,usage,office} from './office.mjs';
@@ -19,24 +19,8 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const scripts=path.join(root,'scripts');
 const {version}=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8'));
 const flags=process.argv.slice(2);
-const win=process.platform==='win32';
-const runtime=process.env.DAZI_NODE_HOME||path.join(os.homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies','node');
-const binary=path.join(runtime,win?'node.exe':'bin/node');
 const exists=async f=>fs.access(f).then(()=>true,()=>false);
-let tmp;
-async function enginePath() {
-  // Link the user's runtime temporarily. Never install packages or bundle the engine.
-  const modules=path.join(runtime,'node_modules');
-  if(await exists(path.join(modules,'@oai','artifact-tool'))) {
-    tmp=await fs.mkdtemp(path.join(os.tmpdir(),'dazi-runtime-'));
-    await fs.symlink(modules,path.join(tmp,'node_modules'),win?'junction':'dir');
-    for(const name of ['io.mjs','excel.mjs','core.mjs','row-status.mjs','sales.mjs','workbook.mjs','workbook-dates.mjs','xlsx-calendar.mjs'])
-      await fs.copyFile(path.join(scripts,name),path.join(tmp,name));
-    return tmp;
-  }
-  try {createRequire(import.meta.url).resolve('@oai/artifact-tool');return scripts;}
-  catch {throw Error('未找到 @oai/artifact-tool。请设置 DAZI_NODE_HOME，纯文本输入输出可用 --csv。');}
-}
+const enginePath=async()=>scripts;
 function take(name,value=false) {
   const i=flags.indexOf(name);
   if(i<0) return;
@@ -291,11 +275,5 @@ async function main() {
     console.log(JSON.stringify({输出:path.resolve(out),...m.stats,对账:m.audit,分表:m.splits.length,关联组数:m.matches.length,calendars:result.calendars,unitReview:result.unitReview}));
   } finally {await fs.rm(stage,{recursive:true,force:true});}
 }
-if(!process.env.DAZI_CHILD&&await exists(binary)&&process.execPath!==binary&&!flags.includes('--csv')){
-  const child=spawnSync(binary,process.argv.slice(1),{stdio:'inherit',env:{...process.env,DAZI_CHILD:'1'}});
-  process.exitCode=child.status??1;
-} else {
-  try{await main();}
-  catch(err){console.error(process.env.DAZI_DEBUG?err.stack:'办公搭子：'+err.message);process.exitCode=1;}
-  finally{if(tmp) await fs.rm(tmp,{recursive:true,force:true});}
-}
+try{await main();}
+catch(err){console.error(process.env.DAZI_DEBUG?err.stack:'办公搭子：'+err.message);process.exitCode=1;}

@@ -15,7 +15,7 @@ async function exportXlsx(rows){
   const book=Workbook.create();
   const tab=book.worksheets.add('处理结果');
   const height=rows.length,width=rows[0].length;
-  const safe=rows.map(r=>r.map(v=>typeof v==='string'&&v.startsWith('=')?"'"+v:v));
+  const safe=rows.map(r=>r.map(v=>v));
   const region=tab.getRangeByIndexes(0,0,height,width);
   region.values=safe;
   region.format.rowHeight=23;

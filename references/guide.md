@@ -1,6 +1,6 @@
 # 办公搭子功能总览
 
-当前版本为 3.5.0。升级前备份工作区并核对计划。首次使用请完整解压，双击 Mac 的 `Start-Mac.command` 或 Windows 的 `Start-Windows.cmd`。[查看启动与环境说明](desk.md)
+当前版本为 4.0.0。升级前备份工作区并核对计划。首次使用请完整解压，双击 Mac 的 `Start-Mac.command` 或 Windows 的 `Start-Windows.cmd`。[查看启动与环境说明](desk.md)
 
 ## 从任务出发
 

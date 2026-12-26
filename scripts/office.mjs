@@ -1,6 +1,7 @@
 import {v3,dispatch,help3} from './v3.mjs';
 import {spawnSync} from 'node:child_process';
-import {pythonBin,artifactPath} from './platform.mjs';
+import {existsSync} from 'node:fs';
+import {pythonBin} from './platform.mjs';
 import {memory,profile,defaults} from './profile.mjs';
 import assert from 'node:assert/strict';
 
@@ -18,11 +19,10 @@ export const usage=[...help3,
   'doctor     检查本地依赖'];
 // Missing or misconfigured optional components must not prevent CSV-only startup.
 export function doctor(probe=spawnSync){
-  let artifact=false;
-  try{artifact=!!artifactPath();}catch{}
-  const env={node:process.version,artifact,python:false,macVision:false};
+
+  const env={node:process.version,artifact:false,python:false,macVision:false};
   const py=probe(pythonBin(),['-I','-c',`import importlib.util as u,json,sys,shutil,pathlib
-d={k:u.find_spec(k) is not None for k in ['docx','lxml','pypdfium2','PIL']}
+d={k:u.find_spec(k) is not None for k in ['xlsxwriter','openpyxl','pptx','docx','lxml','pypdfium2','PIL']}
 try:
     import sqlite3
     d['sqlite']=True
@@ -46,7 +46,10 @@ print(json.dumps({'version':list(sys.version_info[:3]),'modules':d}))`],{encodin
     env.pythonIssue='检测到 Python '+env.pythonVersion+'，需要 3.10 或更高版本。';
     return env;
   }
+  const bundled=name=>existsSync(new URL('../runtime/'+name,import.meta.url));
+  p.soffice=p.soffice||bundled('LibreOffice.app/Contents/MacOS/soffice')||bundled('office/program/soffice.exe');
   env.python=p;
+  env.artifact=!!(p.xlsxwriter&&p.lxml&&p.openpyxl);
   if(!p.sqlite)env.pythonIssue='当前 Python 缺少 SQLite，体检、脱敏和建库需要这个组件。';
   p.ocrLanguages=false;
   if(p.tesseract){
@@ -54,7 +57,8 @@ print(json.dumps({'version':list(sys.version_info[:3]),'modules':d}))`],{encodin
     const langs=new Set(list.stdout?.split(/\s+/));
     p.ocrLanguages=list.status===0&&langs.has('chi_sim')&&langs.has('eng');
   }
-  env.macVision=process.platform==='darwin'&&p.clang===true&&probe('xcrun',['--find','clang'],{timeout:5000}).status===0;
+  if(bundled('ocr.cjs')&&bundled('node.exe')&&bundled('lang/chi_sim.traineddata.gz')&&bundled('lang/eng.traineddata.gz'))p.ocrLanguages=true;
+  env.macVision=bundled('ocr')||process.platform==='darwin'&&p.clang===true&&probe('xcrun',['--find','clang'],{timeout:5000}).status===0;
   return env;
 }
 // An Excel tab can begin with a single dash. Keep its value attached to

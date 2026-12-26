@@ -1,18 +1,24 @@
-# 办公搭子 · V3.5.0
+# 办公搭子 · V4.0
 
-把同一批原表和最终成品交给办公搭子，先核对它推断出的处理步骤，再把流程用到新一批文件。可以在 Codex 中作为 Skill 使用，也可以直接打开本机工作台。
+从原表和成品学习处理方法，换一批文件继续用。内置 Excel、Word、PPT、PDF 和中英文文字识别组件。无需安装 Codex、Office、Node.js 或 Python，日常办公和流程学习可离线运行。
 
-[下载正式版](https://github.com/liaohaochen2-oss/office-dazi/releases/download/v3.5.0/office-dazi-v3.5.0.zip) · [工作台操作指南](references/desk.md) · [全部功能](references/guide.md)
+[下载安装包](https://github.com/liaohaochen2-oss/office-dazi/releases/latest) · [工作台操作指南](references/desk.md) · [全部功能](references/guide.md)
 
-## 开始使用
+## 安装与启动
 
-1. 完整解压到可读写的文件夹。升级前请备份工作区、暂停定时计划，并将新版解压到新目录。
-2. 准备 Node.js 20 或更高版本，也可使用 Codex 随附的运行环境。macOS 双击 `Start-Mac.command`，Windows 双击 `Start-Windows.cmd`，或在项目目录运行 `npm start`。保持启动窗口开启。
-3. 在「工具箱 → 环境检查」查看本机可用的功能。将文件拖入收件箱，选择工具和工作表，预演后再保存。
+请在发布页的 Assets 中选择对应的安装包。GitHub 的 Code 下载和 Source code 仅含源码。
 
-**在 Codex 中安装**　将含有 [SKILL.md](SKILL.md) 的整个 `office-dazi` 文件夹放入 `~/.agents/skills/` 或项目的 `.agents/skills/`，新开会话后用 `$office-dazi` 调用。
+| 电脑 | 选择 | 启动 |
+| --- | --- | --- |
+| Windows 10/11 64 位 | Windows-x64.exe | 安装到当前账户，双击桌面「办公搭子」 |
+| Mac 搭载 Apple 芯片 | macOS-arm64.dmg | 将应用拖到「应用程序」，打开办公搭子 |
+| Mac 搭载 Intel 芯片 | macOS-x64.dmg | 将应用拖到「应用程序」，打开办公搭子 |
 
-**命令行**　在项目目录运行 `node scripts/dazi.mjs --help` 查看可用命令，运行 `npm run doctor` 检测环境。macOS 和 Linux 也可运行 `sh scripts/run.sh doctor`。
+首次启动会打开本机浏览器。请保留启动窗口，关闭它会停止服务和定时计划。安装包未使用商业证书签名或经 Apple 公证，系统可能提示验证发布者。请核对来源与发布页校验值并遵守设备管理策略。
+
+- 将文件拖入收件箱，选工具和工作表，先预演再保存。可点「描述工作目标」获取操作建议。
+- 默认工作区在 Windows 的 `%LOCALAPPDATA%\OfficeDazi\Workspace` 或 macOS 的 `~/Library/Application Support/OfficeDazi/Workspace`。可从页面右上角打开。升级前先暂停计划并备份。旧工作区不会自动迁移，请关闭服务后将其完整复制到新工作区并复核计划。
+- **可选云端建议**　默认使用本地关键词匹配。切换到 DeepSeek、通义千问或 OpenAI 后，请填写已开通的模型 ID 和自己的 API Key，逐次确认发送。仅发送手填目标和工具说明，不自动上传文件。服务商可按账户计费，密钥不保存。建议需人工确认，模型不能直接执行任务。
 
 ## 让它学习表格处理流程
 
@@ -30,8 +36,12 @@
 | 日常办公 | [50 套岗位模板](references/catalog.md) · [归档与缺件核查](references/filing.md) · [文档处理](references/papers.md) · [任务台账](references/tasks.md) |
 | 循环处理 | [经营分析](references/analysis.md) · [汇报与多步流程](references/office.md) · [规则修订与导出](references/evolve.md) |
 
+## 从源码运行和安装 Skill
+
+源码版需要 Node.js 20+ 和 Python 3.12。建议在独立环境执行 `python -m pip install -r requirements.txt`，通过 `DAZI_PYTHON` 指向该解释器。源码版转 PDF 需 LibreOffice 的 soffice，OCR 需 macOS Vision 配合编译工具或含中英文语言包的 Tesseract。运行 `npm run doctor` 检查组件，`npm start` 打开工作台，`node scripts/dazi.mjs --help` 查看命令。原生安装包由 [构建脚本](packaging/build.py) 生成，见[组件许可](THIRD-PARTY.md)。
+
+可将包含 [SKILL.md](SKILL.md) 的整个目录命名为 `office-dazi`，放入兼容客户端的技能目录。Codex 用户可用 `~/.agents/skills/`，新会话使用 `$office-dazi` 调用。
+
 ## 环境与隐私
 
-- 发布包不含运行环境。仅有 Node.js 时，可处理 CSV、TSV，使用支持文本输出的命令时可加 `--csv`。大部分 Excel 读写和 PPTX 生成需要 Codex 随附的 `@oai/artifact-tool`。可通过 `DAZI_NODE_HOME` 指定运行环境目录。
-- 体检、脱敏和建库需要含 SQLite 的 Python 3.10+。文档功能的可选依赖见 [requirements.txt](requirements.txt)，可用 `DAZI_PYTHON` 指定解释器。转换 PDF 需要 LibreOffice。中文 OCR 需 macOS Vision 和命令行工具，或装有中英文语言包的 Tesseract。
-- 工作台只监听本机，处理脚本不会主动上传资料。交给 AI 客户端的内容受该客户端的数据设置影响。收件副本、规则库、资料库和结果可能含未加密的业务明细，请限制访问，只分享已核对的成品。
+工作台只监听本机。工作区内的收件副本、规则库、索引和结果可能包含未加密的业务明细，请限制访问，只分享已核对的成品。外部 AI 客户端有各自的数据设置。宏学习仅解析受支持的源码，不执行 VBA。OCR、复杂版式和自动推断的业务口径都需要人工复核。

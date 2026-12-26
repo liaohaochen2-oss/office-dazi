@@ -1,11 +1,15 @@
 @echo off
 setlocal
-cd /d "%~dp0" || exit /b 1
-if not defined DAZI_NODE_HOME set "DAZI_NODE_HOME=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\node"
+cd /d "%~dp0"
+chcp 65001 >nul
+title 办公搭子 4.0
 set "DAZI_NODE=node"
-if exist "%DAZI_NODE_HOME%\node.exe" set "DAZI_NODE=%DAZI_NODE_HOME%\node.exe"
-"%DAZI_NODE%" scripts\dazi.mjs desk --open
+if exist "runtime\node.exe" (
+  set "DAZI_NODE=%~dp0runtime\node.exe"
+  set "DAZI_PYTHON=%~dp0runtime\python\python.exe"
+)
+"%DAZI_NODE%" scripts\dazi.mjs desk "%LOCALAPPDATA%\OfficeDazi\Workspace" --open
 if errorlevel 1 (
-  echo Check Node.js 20+ or the Codex runtime, then try again.
+  echo 无法启动，请检查安装包是否完整。如果使用源码，请先安装 Node.js 20 或更高版本。
   pause
 )

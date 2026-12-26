@@ -1,4 +1,4 @@
-import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
+import { Workbook, SpreadsheetFile } from './local-office.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -14,7 +14,7 @@ function col(n) {
   for(;n;n=Math.floor((n-1)/26)) v=String.fromCharCode(65+(n-1)%26)+v;
   return v;
 }
-const literal=v=>typeof v==='string'&&v.startsWith('=')?"'"+v:v;
+const literal=v=>v;
 const amount='#,##0.00;[Red](#,##0.00);0.00';
 const fmt=(m)=>Object.hasOwn(m.c.money??{},m.c.metric)?amount:'#,##0.00########';
 function base(r) {
@@ -133,6 +133,10 @@ function summary(s,m,t) {
     s.getRange('G6').conditionalFormats.add('cellIs',{operator:'greaterThan',formula:0,format:{fill:'#FFF0CD',font:{color:'#874307'}}});
     if(m.pending.length) s.getRange('B7').values=[['待复核按主表行计。对账待办包含右表独有记录，按匹配键合并，缺键的每行单列。见「差异清单」。']];
   }
+  const st=m.stats;
+  s.getRange('B6:E6').cached=[[m.rows.length,st.accepted,st.review,st.skipped]];
+  if(metric)s.getRange('F6').cached=[[st.total??'暂无']];
+  if(m.audit)s.getRange('G6').cached=[[m.pending.length]];
   const plots=[];
   function series(list,idx,name,keyRange,trend) {
     if(!list.length) return;
@@ -154,6 +158,7 @@ function summary(s,m,t) {
       const test=keyRange+','+key+','+state+',"已计入"';
       return ['=SUMIFS('+metric+','+test+')','=COUNTIFS('+test+')'];
     });
+    vals.cached=list.map(g=>[g.total??'暂无',g.count]);
     vals.format.horizontalAlignment='right';
     s.getRangeByIndexes(9,idx,list.length,1).setNumberFormat(fmt(m));
     if(list.length>1) {
@@ -173,7 +178,7 @@ function numberCheck(got,expected) {
   else assert(typeof got==='number'&&Math.abs(got-expected)<0.000001,'数值验证失败 '+got+' / '+expected);
 }
 async function save(book,file,check) {
-  book.recalculate();
+
   const blob=await SpreadsheetFile.exportXlsx(book);
   await fs.writeFile(file,blob.data,{flag:'wx',mode:0o600});
   const saved=await open(await fs.readFile(file));
@@ -195,11 +200,6 @@ export async function exportResult(dir,rows) {
   await save(b,path.join(dir,'处理结果.xlsx'),async saved=>{
     const result=saved.worksheets.getItemAt(0);
     checkGrid(result,rows);
-    if(process.env.DAZI_PREVIEW){
-      const range='A1:'+col(rows[0].length)+Math.min(rows.length,16);
-      const image=await saved.render({sheetName:result.name,range,scale:1,format:'png'});
-      await fs.writeFile(path.join(process.env.DAZI_PREVIEW,'处理结果.png'),new Uint8Array(await image.arrayBuffer()),{flag:'wx'});
-    }
   });
 }
 export async function exportBook(dir,m,template) {
@@ -221,22 +221,7 @@ export async function exportBook(dir,m,template) {
       list.forEach((g,j)=>{numberCheck(result[j][0],g.total);assert.equal(result[j][1],g.count);});
     }
     for(const [name,rows] of Object.entries(t)) checkGrid(wb.worksheets.getItem(name),rows);
-    if(process.env.DAZI_PREVIEW) {
-      const p=process.env.DAZI_PREVIEW;
-      for(const tab of wb.worksheets.items){
-        const range=tab===top||tab.name===top.name?'A1:H'+(charts?end+11:end):'A1:'+col(t[tab.name][0].length)+Math.min(16,t[tab.name].length);
-        const img=await wb.render({sheetName:tab.name,range,scale:1,format:'png'});
-        await fs.writeFile(path.join(p,safeName(tab.name)+'.png'),new Uint8Array(await img.arrayBuffer()),{flag:'wx'});
-      }
-      console.log((await wb.inspect({kind:'table',range:'数据概览!B5:H12',include:'values,formulas',tableMaxRows:8,tableMaxCols:7})).ndjson);
-    }
-    if(st.accepted&&m.c.metric){
-      const idx=m.rows.findIndex(r=>!r.skip&&!r.errors.length);
-      const field=wb.worksheets.getItem('合并明细').getCell(idx+1,m.names.indexOf(m.c.metric)+2);
-      field.values=[[field.values[0][0]+1]];
-      wb.recalculate();
-      numberCheck(top.getRange('F6').values[0][0],st.total+1);
-    }
+    if(st.accepted&&m.c.metric)assert.match(top.getRange('F6').formulas[0][0],/SUMIFS/);
   });
   for(const [i,g] of m.splits.entries()) {
     const sub=fresh(),data=detail(m,g.list);

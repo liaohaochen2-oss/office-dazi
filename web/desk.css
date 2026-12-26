@@ -237,3 +237,10 @@ dialog footer{position:sticky;bottom:-26px;background:white;padding:14px 0;borde
   .componentList th:nth-child(2){width:23%}
   .componentList :is(th,td){padding:7px 6px;font-size:12px}
 }
+
+#assistant label:not(.check){display:grid;gap:7px;margin:16px 0;font-weight:600;font-size:14px}
+#assistant textarea{width:100%;padding:12px;font:inherit;font-weight:400;resize:vertical;border-radius:10px;border:1px solid #adbfba;line-height:1.6}
+#assistant textarea:focus{outline-color:var(--jade)}
+#assistant [hidden]{display:none}
+#assistant .note{white-space:pre-wrap;overflow-wrap:anywhere}
+#assistant p{font-size:14px;line-height:1.65}

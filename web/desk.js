@@ -153,8 +153,8 @@ function jobs(list){
   return '<div class="box">'+list.map(j=>`<div class="item">${tile(tools[j.cmd]?.[2]||'report')}<button class="grow" data-act="${j.archived?'restore':'detail'}" data-v="${j.id}">${h(j.title)}<small>${j.timer?(j.timer.manual?'计划重试 · ':'定时执行 · '):''}${when(j.created)}　${h(j.error?.slice(0,70)||j.detail||'处理中')}</small></button>${badge(j.archived?'已撤销':j.state)}${btn(j.archived?'restore':'detail',j.archived?'恢复':'查看','link',j.id)}</div>`).join('')+'</div>';
 }
 function home(){
-  return `<section class="hero">${art}<small>本地工作区</small><h1>${state.inputs.length?'收件箱有 '+state.inputs.length+' 份文件':'今天，先处理哪份文件？'}</h1><p>${state.inputs.length?'查看文件分类、重复项和匹配的处理方式，确认后再执行。':'把表格、文档或图片拖到这里，原件不变。'}</p>
-  <div class="actions">${state.inputs.length?btn('nav','查看收件箱','','inbox','inbox'):pick()}</div></section>
+  return `<section class="hero">${art}<small>本地工作区 · V4.0</small><h1>${state.inputs.length?'收件箱有 '+state.inputs.length+' 份文件':'今天，先处理哪份文件？'}</h1><p>${state.inputs.length?'查看文件分类、重复项和匹配的处理方式，确认后再执行。':'把表格、文档或图片拖到这里，原件不变。'}</p>
+  <div class="actions">${state.inputs.length?btn('nav','查看收件箱','','inbox','inbox'):pick()}${btn('assistant','描述工作目标','ghost','','search')}</div></section>
   ${section('常用工具',btn('nav','全部工具','link','tools','arrow'))}<div class="grid quick">${cards(['check','mask','report','extract'])}</div>
   ${active().length?section('最近任务',btn('nav','全部记录','link','time','arrow'))+jobs(active().slice(0,4)):section('第一次使用')+onboarding()}`;
 }
@@ -874,6 +874,43 @@ function learn(rule,previous=null){
 }
 
 
+function assistant(){
+  modal('描述工作目标',`<form id="assistant" autocomplete="off">
+    <p>写下手头的资料和想得到的结果。只推荐工具，打开后由你选择文件、预演和保存。</p>
+    <label>工作目标<textarea rows="3" maxlength="2000" name="text" required></textarea></label>
+    <label>匹配方式<select name="provider"><option value="local">本机匹配 · 离线</option><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 北京</option><option value="openai">OpenAI</option></select></label>
+    <section hidden id="cloudFields">
+      <div class="form"><label>模型 ID<input name="model" maxlength="120"></label><label>API Key<input name="key" type="password" autocomplete="new-password" maxlength="512"></label></div>
+      <label id="cloudWorkspace" hidden>工作空间 ID（使用专属地址时填写）<input name="workspace" maxlength="64"></label>
+      <p>仅发送上方填写的目标和工具清单，不读取收件箱。请勿输入敏感信息。服务商可能收费，密钥仅用于本次请求。</p>
+      <label class="check"><input type="checkbox" name="confirm">同意本次发送到所选模型服务</label>
+    </section>
+    <div class="actions pad"><button class="primary" type="submit">匹配工具</button></div>
+    <div id="advice" aria-live="polite"></div></form>`);
+  const form=$('#assistant'),f=form.elements,answer=$('#advice'),submit=form.querySelector('[type=submit]');
+  f.provider.onchange=()=>{
+    const online=f.provider.value!=='local';
+    $('#cloudFields').hidden=!online;$('#cloudWorkspace').hidden=f.provider.value!=='qwen';
+    f.key.value=f.model.value=f.workspace.value='';f.confirm.checked=false;
+    f.key.required=f.model.required=f.confirm.required=online;
+    submit.textContent=online?'发送并获取建议':'匹配工具';
+  };
+  form.oninput=e=>{answer.replaceChildren();if(e.target!==f.confirm)f.confirm.checked=false;};
+  form.onsubmit=async e=>{
+    e.preventDefault();submit.disabled=true;answer.textContent='正在匹配…';
+    const params={text:f.text.value,provider:f.provider.value};
+    if(params.provider!=='local')Object.assign(params,{model:f.model.value.trim(),key:f.key.value.trim(),workspace:f.workspace.value.trim(),confirm:f.confirm.checked});
+    f.key.value='';f.confirm.checked=false;
+    try{
+      const res=await act('suggest',params);
+      if(!form.isConnected||params.text!==f.text.value||params.provider!==f.provider.value)return;
+      answer.innerHTML=tip(res.note)+'<div class="actions pad">'+res.ids.map(id=>tools[id]?btn('tool',tools[id][0],'ghost',id):btn('nav',nav[id],'ghost',id)).join('')+'</div>';
+    }catch(e){answer.textContent=e.message}
+    finally{submit.disabled=false}
+  };
+  f.text.focus();
+}
+
 function guide(){
   const steps=[
     ['inbox','有很多零散文件','把文件拖入收件箱，识别重复件、版本和可用模板。'],
@@ -888,19 +925,19 @@ function guide(){
     ['clock','想定时运行','从已完成的个人任务设为定时，运行期间保持启动窗口开启。']
   ];
   modal('按场景找功能','<div class="box">'+steps.map(([v,title,msg])=>'<button class="item helpRow" data-act="nav" data-v="'+v+'">'+tile(v)+'<span class="grow">'+title+'<small>'+msg+'</small></span>'+icon('next')+'</button>').join('')+'</div>'+
-    tip('自定义对账和批次变化检查可交给 Codex 或使用流程方案。详见压缩包中的 README 和 references/guide.md。')+btn('env','检查运行环境'));
+    tip('自定义对账和批次变化检查可使用流程方案。详见压缩包中的 README 和 references/guide.md。')+btn('env','检查运行环境'));
 }
 function environment(){
   const {node,artifact,python:p,pythonIssue,pythonVersion,macVision}=state.env;
   const status=(label,ok,detail)=>[label,ok?'已检测到':'未检测到',detail];
   const rows=[['组件','检测结果','用途'],['Node.js',node,'工作台、基础表格和合成 Excel'],
-    status('表格引擎',artifact,'学习 Excel、生成看板和 PPT'),
+    status('表格引擎',artifact,'Excel 读写、透视、看板'),
     ['Python 3.10+',p?pythonVersion:pythonVersion?'版本过低':'未检测到','文档处理、Excel 原生日期清洗']];
   const notes=[];
   if(pythonIssue)notes.push(pythonIssue+' 可用 DAZI_PYTHON 指定解释器后重启工作台。');
   if(p){
     rows.push(status('SQLite',p.sqlite,'体检、脱敏、建库和查数'),
-      status('lxml',p.lxml,'提取和套用 Word 模板'),status('python-docx',p.docx,'生成 Word 汇报'),
+      status('lxml',p.lxml,'提取和套用 Word 模板'),status('python-docx',p.docx,'生成 Word 汇报'),status('python-pptx',p.pptx,'生成 PPT 汇报'),
       status('LibreOffice',p.soffice,'Word 转 PDF'),status('pypdfium2',p.pypdfium2,'读取和回查 PDF'),
       status('Pillow',p.PIL,'扫描版 PDF 转图片'),
       status('文字识别',macVision||p.ocrLanguages,'识别图片中的中英文'));
@@ -1068,6 +1105,7 @@ document.addEventListener('click',async e=>{
         break;
       }
       case 'search':openSearch();break;
+      case 'assistant':assistant();break;
       case 'help':guide();break;
       case 'env':environment();break;
       case 'folder':case 'inputFolder':case 'jobFolder':await act('folder',{id:a==='jobFolder'?v:undefined,input:a==='inputFolder'});break;

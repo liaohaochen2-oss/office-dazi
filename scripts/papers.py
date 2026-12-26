@@ -10,6 +10,8 @@ import sys
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
+RUNTIME = Path(__file__).resolve().parents[1] / 'runtime'
+OFFICE = RUNTIME / ('office/program/soffice.exe' if sys.platform=='win32' else 'LibreOffice.app/Contents/MacOS/soffice')
 IMAGES = {'.png', '.jpg', '.jpeg', '.bmp', '.tif', '.tiff', '.webp', '.heic'}
 FORMATS = IMAGES | {'.txt', '.md', '.docx', '.pdf'}
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
@@ -176,7 +178,13 @@ class Recognizer:
         self.exe = temp / 'ocr'
 
     def __call__(self, file):
-        if sys.platform == 'darwin' and shutil.which('clang'):
+        if (RUNTIME/'ocr.cjs').is_file() and (RUNTIME/'node.exe').is_file():
+            result = subprocess.run([RUNTIME/'node.exe', RUNTIME/'ocr.cjs', file],timeout=120,capture_output=True)
+            if not result.returncode and result.stdout.strip():
+                return result.stdout.decode('utf-8')
+        if sys.platform=='darwin' and (RUNTIME/'ocr').is_file():
+            self.exe = RUNTIME/'ocr'
+        if sys.platform == 'darwin' and (self.exe.is_file() or shutil.which('clang')):
             if not self.exe.exists():
                 compiled = subprocess.run(['clang', '-fobjc-arc', '-framework', 'Foundation', '-framework',
                                            'Vision', '-framework', 'CoreGraphics', Path(__file__).with_name('ocr.m'),
@@ -260,7 +268,7 @@ def pdfs(jobs, folder, temp, office):
     # Isolated user profile. Batch related documents to avoid a startup per person.
     profile = (temp / 'profile').as_uri()
     if sys.platform == 'darwin':
-        # Codex's bundled renderer does not automatically load macOS CJK fonts.
+        # A private rendering profile does not automatically load macOS CJK fonts.
         fonts = temp / 'profile' / 'user' / 'fonts'
         fonts.mkdir(parents=True)
         for filename in ('Hiragino Sans GB.ttc', 'Supplemental/Arial Unicode.ttf', 'STHeiti Light.ttc'):
@@ -344,7 +352,7 @@ def main(job):
         raise ValueError('输出目录已存在，请使用新目录')
     office, template = None, None
     if job.get('pdf') or command == 'convert':
-        bundled = Path(sys.executable).parent.parent.parent / 'bin' / 'override' / 'soffice'
+        bundled = OFFICE
         office = str(bundled) if bundled.is_file() else shutil.which('soffice')
         if not office:
             raise ValueError('导出 PDF 需要安装 LibreOffice 并将 soffice 加入 PATH')

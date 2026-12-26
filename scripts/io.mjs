@@ -49,7 +49,7 @@ export async function inputs(files,c,engine) {
     const bytes=await fs.readFile(file);
     let parts;
     if(ext==='.xlsx') {
-      assert(engine,'XLSX 需要 Codex 表格运行环境');
+      assert(engine,'请检查本地表格引擎');
       parts=await engine.read(bytes);
     } else {
       assert(['.csv','.tsv'].includes(ext),'支持 .xlsx、.csv 和 .tsv');

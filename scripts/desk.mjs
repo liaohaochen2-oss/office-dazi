@@ -1,3 +1,4 @@
+import {suggest} from './assistant.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -256,6 +257,7 @@ export async function startDesk(dir,{port=0,open=false,watch=true}={}){
       if(url.pathname==='/upload')return json(res,await locked(()=>upload(ws,url.searchParams.get('name'),req,url.searchParams.get('mode'))));
       assert(url.pathname==='/api','接口不存在');
       const q=await body(req);
+      if(q.action==='suggest')return json(res,await suggest(q));
       if(q.action==='state'){
         return json(res,{root:ws.root,env,busy,running,inputs:await listFiles(ws.input),shelf:await listFiles(ws.shelf),
           jobs:await history(ws),...await listRules(ws),timers:await schedule(ws,{op:'list'})});

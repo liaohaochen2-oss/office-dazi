@@ -1,6 +1,6 @@
 {
   "name": "office-dazi",
-  "version": "3.5.0",
+  "version": "4.0.0",
   "private": true,
   "description": "办公搭子，文件、表格、文档、任务和经营汇报的本地工作流技能",
   "type": "module",

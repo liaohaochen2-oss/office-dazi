@@ -55,43 +55,8 @@ function source(layout){
 }
 
 export function addNative(book,native){
-  const {keys,headers}=source(native);
-  const {dimensions,axes,metrics,rows,totalRow,totalColumn}=native;
-  const output=book.worksheets.add('可刷新透视'),input=book.worksheets.add('透视源数据');
-  const range=input.getRangeByIndexes(0,0,rows.length+1,headers.length);
-  range.values=[headers,...rows];
-  range.format.rowHeight=20;
-  range.format.columnWidth=20;
-  const head=input.getRangeByIndexes(0,0,1,headers.length);
-  head.format.fill='#CCEBE3';
-  head.format.font.bold=true;
-  input.getRangeByIndexes(1,0,rows.length,dimensions.length).setNumberFormat('@');
-  const format=op=>op==='count'?'#,##0':'#,##0.00;[Red](#,##0.00);0.00';
-  for(const [j,m] of metrics.entries())input.getRangeByIndexes(1,dimensions.length+j,rows.length,1).setNumberFormat(format(m.op));
-  input.freezePanes.freezeRows(1);
-  const pivot=output.pivotTables.add('DaziAnalysis',range,output.getRange('A1'));
-  for(const [j,name] of dimensions.entries()){
-    const axis=j<keys?pivot.rowHierarchies:pivot.columnHierarchies;
-    axis.add(pivot.hierarchies.getItem(name));
-  }
-  for(const {name,op} of metrics){
-    const data=pivot.dataHierarchies.add(pivot.hierarchies.getItem(name));
-    data.summarizeBy=ops[op];
-    data.name=captions[op]+' · '+name;
-    data.numberFormat=format(op);
-  }
-  pivot.layout.layoutType='Tabular';
-  pivot.layout.subtotalLocation='Off';
-  pivot.layout.repeatAllItemLabels(true);
-  pivot.layout.showRowGrandTotals=totalColumn;
-  pivot.layout.showColumnGrandTotals=totalRow;
-  pivot.styleName='PivotStyleMedium9';
-  pivot.refresh();
-  const area=pivot.layout.getRange();
-  area.format.columnWidth=22;
-  area.format.rowHeight=22;
-  output.getCell(0,0).format.columnWidth=26;
-  output.freezePanes.freezeRows(axes+1+Number(metrics.length>1));
+  source(native);
+  book.pivot=native;
 }
 
 // The top-level column value or the first row label can be printed only

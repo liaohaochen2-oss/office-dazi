@@ -1,28 +1,21 @@
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {createRequire} from 'node:module';
-import {pathToFileURL} from 'node:url';
-import os from 'node:os';
+
+import {fileURLToPath} from 'node:url';
+
 import path from 'node:path';
 import {inputs} from './io.mjs';
 import {str} from './core.mjs';
 import {readBusinessWorkbook} from './workbook.mjs';
 import {lookupUnits} from './row-status.mjs';
 
-const deps=path.join(os.homedir(),'.cache','codex-runtimes','codex-primary-runtime','dependencies');
-export const nodeHome=process.env.DAZI_NODE_HOME||path.join(deps,'node');
+const runtime=fileURLToPath(new URL('../runtime/',import.meta.url));
 export function pythonBin(){
   const win=process.platform==='win32';
-  const runtime=path.join(deps,'python',win?'python.exe':'bin/python3');
-  return process.env.DAZI_PYTHON||(existsSync(runtime)?runtime:win?'python':'python3');
+  const exe=path.join(runtime,'python',win?'python.exe':'bin/python3');
+  return process.env.DAZI_PYTHON||(existsSync(exe)?exe:win?'python':'python3');
 }
-export function artifactPath(){
-  for(const req of [createRequire(path.resolve(nodeHome,'index.cjs')),createRequire(import.meta.url)]){
-    try{return req.resolve('@oai/artifact-tool');}catch{}
-  }
-  throw Error('未找到 @oai/artifact-tool。请设置 DAZI_NODE_HOME 或使用纯文本模式。');
-}
-export const loadArtifact=()=>import(pathToFileURL(artifactPath()).href);
+export const loadArtifact=()=>import('./local-office.mjs');
 
 // Keep format evidence out of user-facing values, JSON and column iteration.
 const unitsKey=Symbol.for('office-dazi.units');

@@ -14,7 +14,7 @@ import {workbookCalendar} from './xlsx-calendar.mjs';
 const usage='用法 combine 表1 [表2 ...] 新目录 [--by 部门] [--key 工号] [--sheet 表名] [--header N] [--dry-run]。全部输入表共用原表第 N 行作为表头';
 const hasData=row=>row.some(v=>str(v)!=='');
 const exists=f=>fs.lstat(f).catch(e=>{if(e.code!=='ENOENT')throw e;});
-const literal=v=>typeof v==='string'&&v.startsWith('=')?"'"+v:v;
+const literal=v=>v;
 const suffixes=['.csv','.tsv','.xlsx'];
 
 function parse(args){

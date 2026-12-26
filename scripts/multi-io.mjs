@@ -265,40 +265,7 @@ async function saveCsv(stage,{name,headers,rows}){
 }
 
 function addPivot(book,layout){
-  const output=book.worksheets.add('可刷新透视'),source=book.worksheets.add('透视源数据');
-  const {dimensions,metric,op,rows}=layout,last=dimensions.length;
-  assert([...dimensions,metric,...rows.flatMap(row=>row.slice(0,last))].every(x=>typeof x==='string'&&!x.startsWith('=')&&x.length<=32767&&!illegal.test(x)),
-    '透视来源含不适合 Excel 的标签，请核对或改用 CSV');
-  const input=source.getRangeByIndexes(0,0,rows.length+1,last+1);
-  input.values=[[...dimensions,metric],...rows];
-  input.format.rowHeight=20;
-  input.format.columnWidth=20;
-  const head=source.getRangeByIndexes(0,0,1,last+1);
-  head.format.fill='#CCEBE3';
-  head.format.font.bold=true;
-  source.getRangeByIndexes(1,last,rows.length,1).setNumberFormat(op==='count'?'0':'#,##0.00;[Red](#,##0.00);0.00');
-  source.freezePanes.freezeRows(1);
-  const pivot=output.pivotTables.add('DaziAnalysis',input,output.getRange('A1'));
-  for(const dim of dimensions.slice(0,-1))pivot.rowHierarchies.add(pivot.hierarchies.getItem(dim));
-  pivot.columnHierarchies.add(pivot.hierarchies.getItem(dimensions.at(-1)));
-  const data=pivot.dataHierarchies.add(pivot.hierarchies.getItem(metric));
-  data.summarizeBy={count:'Count',mean:'Average',sum:'Sum'}[op];
-  data.name={count:'计数',mean:'平均值',sum:'求和'}[op]+' · '+metric;
-  data.numberFormat=op==='count'?'#,##0':'#,##0.00;[Red](#,##0.00);0.00';
-  pivot.layout.layoutType='Tabular';
-  pivot.layout.subtotalLocation='Off';
-  pivot.layout.repeatAllItemLabels(true);
-  pivot.layout.showRowGrandTotals=layout.totalColumn;
-  pivot.layout.showColumnGrandTotals=layout.totalRow;
-  pivot.styleName='PivotStyleMedium9';
-  pivot.refresh();
-  const used=output.getUsedRange();
-  if(used){
-    used.format.columnWidth=19;
-    used.format.rowHeight=22;
-    output.getCell(0,0).format.columnWidth=26;
-  }
-  output.freezePanes.freezeRows(2);
+  book.pivot=layout;
 }
 
 // Excel may reorder the items. Match both axes by label, including every
@@ -339,8 +306,8 @@ async function saveXlsx(stage,{name,headers,rows,numbers},native){
   const literal=v=>{
     if(typeof v!=='string')return v;
     assert(v.length<=32767&&!illegal.test(v),name+' 有单元格内容不适合 Excel，请改用 CSV');
-    // The XLSX writer executes a leading '=' when assigning values.
-    return v.startsWith('=')?"'"+v:v;
+    // Strings are emitted as literal text. Only explicit formula ranges calculate.
+    return v;
   };
   area.values=data.map(row=>row.map(literal));
   if(rows.length&&new Set(headers.map(fold)).size===cols){

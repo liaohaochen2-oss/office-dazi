@@ -36,7 +36,7 @@ function skill(name,group,header){
     '1. 检查 [字段和规则](workflows/rule.json) 与用户给出的业务口径是否一致。'+heading(header)+'遇到缺列、单位变更或差异，请核对来源，不要自行修改规则。',
     '2. 执行 `node scripts/run.mjs 原表.csv 新目录 --dry-run` 查看计入、排除与待复核行数。支持 CSV、TSV 和 XLSX，实际文件请用绝对路径。',
     '   原表有百分比、时间或日期格式时，请优先使用 XLSX。若预演出现 unitReview，请按原行号核对业务单位，勿将百分比或时长直接作为金额。普通 CSV 无法恢复丢失的 Excel 格式，请保留清洗或补列产生的原单位记录。',
-    '3. 去掉 --dry-run 运行，默认生成 CSV。如需 Excel 结果，加 --xlsx。读写 XLSX 需要本机 Codex 表格运行环境，可以用 DAZI_NODE_HOME 指向该运行时的 node 目录。',
+    '3. 去掉 --dry-run 运行，默认生成 CSV。如需 Excel 结果，加 --xlsx。读写 XLSX 需要 Python 和 requirements.txt 中的依赖，可用 DAZI_PYTHON 指定解释器。',
     '4. 在预演和核验文件中核对 header（实际表头行）。退出码 2 表示有未解决的复核行，正式运行仅提供待复核.csv 和核验.json。按原行号检查记录起始行，修正数据副本后使用另一个新输出目录。表头位置发生变化时，请重新学习、验证并导出。只交付需要的成品，不自动发送。','',
     '可执行 `node --test tests/rule.test.mjs` 检查规则和处理引擎。分享前检查工作表名、字段、筛选值和计算口径是否需要脱敏。',''
   ].join('\n');
@@ -124,7 +124,9 @@ export async function exportSkill(config,target,confirm){
     await put('agents/openai.yaml','interface:\n  display_name: "'+name+'"\n  short_description: "在本地核对结构与业务规则，按已确认的流程处理同类表格并列出待复核项"\n  default_prompt: "请用 $'+name+' 检查新表并按既有规则处理，列出需要确认的记录。"\n');
     await put('workflows/rule.json',JSON.stringify(rule,null,2)+'\n');
     await put('tests/rule.test.mjs',smoke);
-    for(const f of ['core','row-status','header','io','platform','workbook','workbook-dates','xlsx-calendar','replay','standalone']){
+    await put('scripts/local_office.py',await fs.readFile(new URL('./local_office.py',import.meta.url)));
+    await put('requirements.txt',await fs.readFile(new URL('../requirements.txt',import.meta.url)));
+    for(const f of ['local-office','core','row-status','header','io','platform','workbook','workbook-dates','xlsx-calendar','replay','standalone']){
       await put('scripts/'+(f==='standalone'?'run':f)+'.mjs',await fs.readFile(new URL('./'+f+'.mjs',import.meta.url)));
     }
     const test=spawnSync(process.execPath,['--test','tests/rule.test.mjs'],{encoding:'utf8',cwd:stage,timeout:30000});

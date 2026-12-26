@@ -1,0 +1,33 @@
+name: Desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [publish/v4.0.0]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and check offline desktop
+        run: python packaging/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+          path: |
+            dist/*.dmg
+            dist/*.exe

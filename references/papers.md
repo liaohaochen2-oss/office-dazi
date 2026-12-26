@@ -31,6 +31,6 @@ node scripts/dazi.mjs convert 仅生成Word/成品 转换结果
 
 ## 运行环境
 
-所有命令都要求新的输出目录，递归输入时应放在来源之外。优先选择 Codex 自带的 Python 运行环境，可用 `DAZI_PYTHON` 指定 Python 3.10 或更高版本。Word 读写需要 `lxml`，PDF 读取和检查需要 `pypdfium2`，扫描页渲染需要 `Pillow`，自动化测试另用 `python-docx`。PDF 导出需要 Codex 内置的 LibreOffice 或 PATH 上的 `soffice`。
+所有命令都要求新的输出目录，递归输入时应放在来源之外。安装版内置 Python 环境，可用 `DAZI_PYTHON` 指定 Python 3.10 或更高版本。Word 读写需要 `lxml`，PDF 读取和检查需要 `pypdfium2`，扫描页渲染需要 `Pillow`，自动化测试另用 `python-docx`。PDF 导出需要 Codex 内置的 LibreOffice 或 PATH 上的 `soffice`。
 
 macOS 使用 Apple 命令行工具在临时目录编译本地 Vision 组件。系统限制调用时请查看复核说明。其他平台或 Vision 无法识别时可使用 PATH 上的 Tesseract，需有 `chi_sim` 和 `eng` 语言包。工具不下载模型，也不会上传原件。

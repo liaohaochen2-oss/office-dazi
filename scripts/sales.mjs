@@ -1,4 +1,4 @@
-import { Workbook, SpreadsheetFile } from "@oai/artifact-tool";
+import { Workbook, SpreadsheetFile } from "./local-office.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const rules = JSON.parse(await fs.readFile(process.env.DAZI_FIELDS, "utf8"));
 const text = v => String(v ?? "").trim();
 const label = v => text(v).normalize("NFKC").replace(/\s/g, "");
-const literal = v => typeof v === "string" && v.startsWith("=") ? "'" + v : v;
+const literal = v => v;
 const fresh = () => Workbook.create({defaultFont:"Helvetica Neue"});
 async function readBook(file) {
   const bytes = await fs.readFile(file);
@@ -117,7 +117,7 @@ function format(s, widths, end, head) {
 
 function build(rows) {
   assert(rows.some(r=>!r.subtotal),"没有订单明细");
-  assert(sum(rows.map(r=>Math.abs(r.amount||0)))<1e15,"金额超出本示例的精度范围");
+  assert(sum(rows.map(r=>Math.abs(r.amount||0)))<1e15,"金额超出工作簿的精度范围");
   const wb=fresh(), s=wb.worksheets.add("分公司汇总"), d=wb.worksheets.add("订单核对");
   const n=rows.length+1;
   d.getRange("A1:I"+n).values=[
@@ -163,6 +163,14 @@ function build(rows) {
   s.getRange("B"+(end+2)).values=[["原表汇总行数"]];
   s.getRange("C"+(end+2)).formulas=[[`=COUNTIF(${col("F")},"汇总行")`]];
   s.getRange("B"+(end+3)).values=[["销售额只含已计入订单。请在「订单核对」筛选待复核行，核对原表后重新生成。"]];
+  d.getRange('E2:E'+n).cached=rows.map(r=>[r.amount===null?'':r.amount/100]);
+  const totals=branches.concat(null).map(branch=>{
+    const valid=rows.filter(r=>!r.subtotal&&(branch===null||(r.company||'（未填）')===branch));
+    const counted=valid.filter(r=>r.status==='已计入');
+    return [valid.length,counted.length,valid.length-counted.length,counted.length?sum(counted.map(r=>r.amount)):'暂无'];
+  });
+  s.getRange('C6:F'+end).cached=totals;
+  s.getRange('C'+(end+2)).cached=[[rows.filter(r=>r.subtotal).length]];
   return {wb,end};
 }
 
@@ -201,7 +209,7 @@ async function main() {
   try {
     const rows=await extract(input,false);
     const {wb,end}=build(rows);
-    wb.recalculate();
+
     const file=path.join(tmp,"output.xlsx");
     await (await SpreadsheetFile.exportXlsx(wb)).save(file);
     const saved=await readBook(file);

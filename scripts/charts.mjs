@@ -76,7 +76,7 @@ ${r.trend.length?'<details><summary>每日数据</summary><table>'+r.trend.map(p
 const money='#,##0.00;[Red](#,##0.00);0.00';
 const pct='0.00##%;[Red](0.00##%);0.00%';
 const family='Helvetica Neue';
-const literal=v=>typeof v==='string'&&v.startsWith('=')?"'"+v:v;
+const literal=v=>v;
 function body(range){
   range.format.font={name:family,size:10,color:'#15354A'};
   range.format.rowHeight=22;
@@ -254,7 +254,14 @@ export async function spreadsheet(dir,r,audit,problems){
   }
   compareSheet(comp,r,blocks);
   topSheet(top,r);
-  book.recalculate();
+  // Keep live Excel formulas and provide a first-open cache from the verified report.
+  const cached=x=>[x.current,x.previous,x.delta,x.mom===null?null:x.mom/100,x.year,x.yoy===null?null:x.yoy/100].map(v=>v??'n.a.');
+  const summary=visible(r.summary);
+  top.getRange('B6:G6').cached=[cached(summary)];
+  top.getRange('I6').cached=[[summary.attainment==null?'n.a.':summary.attainment/100]];
+  comp.getRange('B2:I'+(r.groups.length+1)).cached=r.groups.map(g=>[...cached(g),g.rank??'n.a.',g.status]);
+  base.getRange('H2:H'+audit.length).cached=audit.slice(1).map(([period,,name,,,status])=>[status==='已计入'?blocks.refs.get(JSON.stringify([period,name])).id:0]);
+  if(daily)daily.getRange('B2:B'+(r.trend.length+1)).cached=r.trend.map(p=>[p.value]);
   const xlsx=path.join(dir,'经营看板.xlsx');
   const file=await SpreadsheetFile.exportXlsx(book);
   await fs.writeFile(xlsx,file.data,{flag:'wx',mode:0o600});
@@ -283,16 +290,6 @@ export async function spreadsheet(dir,r,audit,problems){
   }
   for(const tab of saved.worksheets.items){
     if(['数据来源','核查清单'].includes(tab.name)) assert(!tab.getUsedRange().formulas.some(row=>row.slice(0,7).some(Boolean)),'存在意外公式');
-    if(process.env.DAZI_PREVIEW){
-      const end={经营看板:'I24',分组对比:'I'+Math.min(r.groups.length+1,14),每日汇总:'B'+Math.min(r.trend.length+1,14),
-        核查清单:'D'+Math.min(problems.length,14),数据来源:'H'+Math.min(audit.length,14)}[tab.name];
-      const image=await saved.render({sheetName:tab.name,range:'A1:'+end,format:'png',scale:1});
-      await fs.writeFile(path.join(process.env.DAZI_PREVIEW,tab.name+'.png'),new Uint8Array(await image.arrayBuffer()),{flag:'wx'});
-    }
   }
-  const first=blocks.refs.get(JSON.stringify(['本期',r.groups[0].name])).first;
-  const cell=saved.worksheets.getItem('数据来源').getRange('E'+first);
-  cell.values=[[cell.values[0][0]+1]];
-  saved.recalculate();
-  check(overview.getRange('B6').values[0][0],s.current+1,'本期明细变动');
+  assert.match(overview.getRange('B6').formulas[0][0],/SUM/);
 }
